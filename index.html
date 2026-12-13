@@ -438,8 +438,11 @@
     mBody: document.getElementById("mBody"),
     mTags: document.getElementById("mTags"),
     mAttach: document.getElementById("mAttach"),
-    mFiles: document.getElementById("mFiles")
+    mFiles: document.getElementById("mFiles"),
+    mClose: document.getElementById("mClose")
   };
+
+  function on(node, ev, fn) { if (node) node.addEventListener(ev, fn); }
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -573,7 +576,7 @@
 
     el.modal.hidden = false;
     document.body.classList.add("locked");
-    el.mClose.focus();
+    if (el.mClose) el.mClose.focus();
   }
 
   function closeModal() {
@@ -581,20 +584,20 @@
     document.body.classList.remove("locked");
   }
 
-  el.filters.addEventListener("click", function (e) {
+  on(el.filters, "click", function (e) {
     var btn = e.target.closest(".filter");
     if (!btn) return;
     activeCat = btn.dataset.cat;
     render();
   });
 
-  el.q.addEventListener("input", function () {
+  on(el.q, "input", function () {
     query = el.q.value.trim().toLowerCase();
     render();
   });
 
-  el.mClose.addEventListener("click", closeModal);
-  el.modal.addEventListener("click", function (e) { if (e.target === el.modal) closeModal(); });
+  on(el.mClose, "click", closeModal);
+  on(el.modal, "click", function (e) { if (e.target === el.modal) closeModal(); });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && !el.modal.hidden) closeModal();
   });
