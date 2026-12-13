@@ -24,6 +24,7 @@
     --radius:18px;
   }
   *{box-sizing:border-box}
+  [hidden]{display:none !important}
   html{-webkit-text-size-adjust:100%}
   body{
     margin:0;
@@ -33,6 +34,7 @@
     font-size:16px;
     line-height:1.75;
     -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
   }
   a{color:var(--sage-deep)}
   .wrap{width:100%;max-width:980px;margin:0 auto;padding:0 20px 72px}
@@ -40,8 +42,9 @@
   /* ── 헤더 / 소개 배너 ── */
   .hero{
     position:relative;
-    margin:0 -20px 0;
-    padding:44px 20px 68px;
+    margin:0 0 0 calc(50% - 50vw);
+    width:100vw;
+    padding:44px 0 68px;
     background:
       radial-gradient(120% 90% at 12% 0%, #F1F6EC 0%, rgba(241,246,236,0) 60%),
       linear-gradient(180deg, var(--sage-tint) 0%, var(--cream) 100%);
@@ -56,7 +59,7 @@
     -webkit-mask-image:linear-gradient(180deg, rgba(0,0,0,.5), transparent 78%);
     pointer-events:none;
   }
-  .hero-inner{position:relative; max-width:940px; margin:0 auto}
+  .hero-inner{position:relative; max-width:980px; margin:0 auto; padding:0 20px}
   .brand{
     display:inline-flex; align-items:center; gap:10px;
     font-family:"Nanum Myeongjo",serif; font-weight:800;
@@ -320,7 +323,8 @@
 
   @media (max-width:560px){
     .wrap{padding:0 16px 56px}
-    .hero{margin:0 -16px; padding:34px 16px 60px}
+    .hero{margin:0 0 0 calc(50% - 50vw); padding:34px 0 60px}
+    .hero-inner{padding:0 16px}
     .toolbar{padding:13px; border-radius:16px}
     .post{padding:17px 17px}
     .sheet{max-height:90vh; border-radius:20px}
@@ -515,7 +519,7 @@
     posts.forEach(function (p) { var c = catOf(p); counts[c] = (counts[c] || 0) + 1; });
     el.filters.innerHTML = CATEGORIES.map(function (c) {
       var n = c === "전체" ? posts.length : (counts[c] || 0);
-      var label = c + (posts.length ? '<span class="count">' + n + "</span>" : "");
+      var label = c + (n ? '<span class="count">' + n + "</span>" : "");
       return '<button class="filter" type="button" data-cat="' + esc(c) + '" aria-pressed="' +
         (c === activeCat ? "true" : "false") + '">' + label + "</button>";
     }).join("");
