@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>김교실 · 수업 자료와 교실 이야기</title>
+<meta name="description" content="김교실 — 초등 수업 자료와 놀이 아이디어, 교실 기록을 모아 두는 공간">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Myeongjo:wght@700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%AB%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --cream:#FAF6EC;
+    --cream-deep:#F3EDDF;
+    --card:#FFFDF8;
+    --sage:#7E9B77;
+    --sage-deep:#5C7A57;
+    --sage-tint:#E8EFE4;
+    --ink:#33372F;
+    --ink-soft:#6B7166;
+    --line:#E4DECE;
+    --shadow:0 2px 6px rgba(94,104,84,.06), 0 12px 28px rgba(94,104,84,.08);
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--ink);
+    font-family:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+    font-size:16px;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--sage-deep)}
+  .wrap{width:100%;max-width:980px;margin:0 auto;padding:0 20px 72px}
+
+  /* ── 헤더 / 소개 배너 ── */
+  .hero{
+    position:relative;
+    margin:0 -20px 0;
+    padding:44px 20px 68px;
+    background:
+      radial-gradient(120% 90% at 12% 0%, #F1F6EC 0%, rgba(241,246,236,0) 60%),
+      linear-gradient(180deg, var(--sage-tint) 0%, var(--cream) 100%);
+    overflow:hidden;
+  }
+  .hero::after{
+    content:"";
+    position:absolute; inset:0;
+    background-image:radial-gradient(rgba(126,155,119,.16) 1px, transparent 1px);
+    background-size:22px 22px;
+    mask-image:linear-gradient(180deg, rgba(0,0,0,.5), transparent 78%);
+    -webkit-mask-image:linear-gradient(180deg, rgba(0,0,0,.5), transparent 78%);
+    pointer-events:none;
+  }
+  .hero-inner{position:relative; max-width:940px; margin:0 auto}
+  .brand{
+    display:inline-flex; align-items:center; gap:10px;
+    font-family:"Nanum Myeongjo",serif; font-weight:800;
+    font-size:clamp(28px,6vw,40px);
+    letter-spacing:-.01em;
+    color:var(--sage-deep);
+    text-decoration:none;
+  }
+  .brand .emoji{font-size:.92em; filter:saturate(.9)}
+  .tagline{
+    margin:14px 0 0;
+    max-width:30em;
+    color:var(--ink-soft);
+    font-size:clamp(14.5px,3.6vw,17px);
+    line-height:1.85;
+    word-break:keep-all;
+  }
+  .hero-meta{
+    display:flex; flex-wrap:wrap; gap:8px; margin-top:22px;
+  }
+  .chip{
+    display:inline-flex; align-items:center; gap:6px;
+    padding:6px 13px; border-radius:999px;
+    background:rgba(255,255,255,.72);
+    border:1px solid var(--line);
+    color:var(--ink-soft);
+    font-size:13px; line-height:1.5;
+  }
+
+  /* ── 검색 & 필터 ── */
+  .toolbar{
+    margin:-42px 0 0;
+    position:relative; z-index:2;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:16px;
+  }
+  .search{
+    position:relative;
+  }
+  .search svg{position:absolute; left:15px; top:50%; transform:translateY(-50%); width:18px; height:18px; stroke:var(--ink-soft); fill:none; stroke-width:2; stroke-linecap:round; pointer-events:none}
+  .search input{
+    width:100%;
+    padding:13px 16px 13px 44px;
+    border:1px solid var(--line);
+    border-radius:12px;
+    background:var(--cream);
+    color:var(--ink);
+    font:inherit; font-size:15px;
+    outline:none;
+    transition:border-color .18s ease, background .18s ease, box-shadow .18s ease;
+  }
+  .search input::placeholder{color:#9AA091}
+  .search input:focus{
+    background:#fff;
+    border-color:var(--sage);
+    box-shadow:0 0 0 3px rgba(126,155,119,.16);
+  }
+  .filters{
+    display:flex; gap:8px; margin-top:14px;
+    overflow-x:auto; padding-bottom:3px;
+    scrollbar-width:none;
+  }
+  .filters::-webkit-scrollbar{display:none}
+  .filter{
+    flex:0 0 auto;
+    padding:9px 16px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    background:#fff;
+    color:var(--ink-soft);
+    font:inherit; font-size:14px; line-height:1.2;
+    cursor:pointer;
+    white-space:nowrap;
+    transition:all .18s ease;
+  }
+  .filter:hover{border-color:var(--sage); color:var(--sage-deep)}
+  .filter[aria-pressed="true"]{
+    background:var(--sage); border-color:var(--sage); color:#fff;
+    box-shadow:0 4px 12px rgba(92,122,87,.24);
+  }
+  .filter .count{opacity:.72; font-size:12.5px; margin-left:4px}
+
+  /* ── 목록 ── */
+  .result-line{
+    display:flex; align-items:baseline; justify-content:space-between; gap:12px;
+    margin:30px 2px 12px; color:var(--ink-soft); font-size:13.5px;
+  }
+  .result-line strong{color:var(--ink); font-weight:400}
+  .post-list{display:grid; gap:14px}
+  .post{
+    display:block; width:100%;
+    text-align:left;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:20px 22px;
+    font:inherit; color:inherit;
+    cursor:pointer;
+    transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  .post:hover{
+    transform:translateY(-2px);
+    border-color:#CBD8C4;
+    box-shadow:var(--shadow);
+  }
+  .post:focus-visible{outline:2px solid var(--sage); outline-offset:2px}
+  .post-top{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:8px}
+  .cat{
+    display:inline-block; padding:3px 10px; border-radius:999px;
+    background:var(--sage-tint); color:var(--sage-deep);
+    font-size:12.5px; line-height:1.6;
+  }
+  .date{color:#9AA091; font-size:12.5px}
+  .post h3{
+    margin:0 0 6px;
+    font-family:"Nanum Myeongjo",serif;
+    font-weight:700;
+    font-size:clamp(17px,4vw,19px);
+    line-height:1.5;
+    letter-spacing:-.01em;
+    word-break:keep-all;
+  }
+  .excerpt{
+    margin:0;
+    color:var(--ink-soft); font-size:14.5px;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
+    overflow:hidden;
+    word-break:keep-all;
+  }
+  .post-bottom{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:12px}
+  .mini{
+    display:inline-flex; align-items:center; gap:5px;
+    padding:3px 10px; border-radius:8px;
+    background:var(--cream-deep);
+    color:var(--ink-soft); font-size:12.5px;
+  }
+
+  /* ── 빈 상태 ── */
+  .empty{
+    text-align:center;
+    background:var(--card);
+    border:1px dashed var(--line);
+    border-radius:22px;
+    padding:60px 26px 56px;
+    margin-top:6px;
+  }
+  .empty .art{
+    width:74px; height:74px; margin:0 auto 20px;
+    display:grid; place-items:center;
+    border-radius:50%;
+    background:var(--sage-tint);
+    font-size:34px;
+  }
+  .empty h2{
+    font-family:"Nanum Myeongjo",serif;
+    font-weight:700; font-size:19px; margin:0 0 12px;
+    color:var(--sage-deep);
+    word-break:keep-all;
+  }
+  .empty p{margin:0 auto; max-width:26em; color:var(--ink-soft); font-size:14.5px; word-break:keep-all}
+
+  /* ── 모달 ── */
+  .modal[hidden]{display:none}
+  .modal{
+    position:fixed; inset:0; z-index:50;
+    display:grid; place-items:center;
+    padding:24px 16px;
+    background:rgba(51,55,47,.42);
+    backdrop-filter:blur(3px);
+    -webkit-backdrop-filter:blur(3px);
+  }
+  .sheet{
+    width:100%; max-width:720px;
+    max-height:86vh;
+    display:flex; flex-direction:column;
+    background:var(--card);
+    border-radius:22px;
+    box-shadow:0 24px 60px rgba(51,55,47,.28);
+    overflow:hidden;
+    animation:rise .22s ease;
+  }
+  @keyframes rise{from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:none}}
+  .sheet-head{
+    display:flex; align-items:flex-start; gap:14px;
+    padding:22px 22px 16px;
+    border-bottom:1px solid var(--line);
+  }
+  .sheet-head .meta{flex:1; min-width:0}
+  .sheet-head h2{
+    margin:6px 0 0;
+    font-family:"Nanum Myeongjo",serif;
+    font-weight:800; font-size:clamp(19px,4.6vw,23px); line-height:1.45;
+    word-break:keep-all;
+  }
+  .close{
+    flex:0 0 auto;
+    width:38px; height:38px;
+    display:grid; place-items:center;
+    border:1px solid var(--line); border-radius:50%;
+    background:#fff; color:var(--ink-soft);
+    font-size:17px; cursor:pointer;
+    transition:all .18s ease;
+  }
+  .close:hover{background:var(--cream-deep); color:var(--ink)}
+  .sheet-body{
+    padding:22px;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  .sheet-body .body-text p{margin:0 0 1em; word-break:keep-all; white-space:pre-wrap}
+  .sheet-body .body-text p:last-child{margin-bottom:0}
+  .attach{margin-top:22px; padding-top:18px; border-top:1px dashed var(--line)}
+  .attach h3{
+    margin:0 0 12px;
+    font-family:inherit; font-weight:400;
+    font-size:13.5px; color:var(--ink-soft); letter-spacing:.02em;
+  }
+  .files{display:grid; gap:9px}
+  .file{
+    display:flex; align-items:center; gap:12px;
+    padding:12px 14px;
+    border:1px solid var(--line); border-radius:14px;
+    background:var(--cream);
+    color:var(--ink); text-decoration:none;
+    transition:all .18s ease;
+  }
+  .file:hover{border-color:var(--sage); background:#fff; box-shadow:0 6px 16px rgba(94,104,84,.1)}
+  .file .ic{
+    flex:0 0 auto; width:38px; height:38px;
+    display:grid; place-items:center;
+    border-radius:10px;
+    background:var(--sage-tint); color:var(--sage-deep);
+    font-size:11px; font-weight:700; letter-spacing:.02em;
+  }
+  .file .info{flex:1; min-width:0}
+  .file .name{
+    display:block; font-size:14.5px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .file .size{display:block; color:#9AA091; font-size:12px; margin-top:1px}
+  .file .dl{flex:0 0 auto; color:var(--sage-deep); font-size:13px; white-space:nowrap}
+  .tags{display:flex; flex-wrap:wrap; gap:7px; margin-top:18px}
+  .tag{
+    padding:3px 10px; border-radius:999px;
+    background:var(--cream-deep); color:var(--ink-soft); font-size:12.5px;
+  }
+
+  /* ── 푸터 ── */
+  footer{
+    margin-top:56px; padding-top:22px;
+    border-top:1px solid var(--line);
+    color:#9AA091; font-size:12.5px; line-height:1.9;
+    display:flex; flex-wrap:wrap; gap:8px 16px; justify-content:space-between;
+  }
+
+  .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0}
+  body.locked{overflow:hidden}
+
+  @media (max-width:560px){
+    .wrap{padding:0 16px 56px}
+    .hero{margin:0 -16px; padding:34px 16px 60px}
+    .toolbar{padding:13px; border-radius:16px}
+    .post{padding:17px 17px}
+    .sheet{max-height:90vh; border-radius:20px}
+    .sheet-head,.sheet-body{padding:18px}
+    .empty{padding:48px 20px 44px}
+    .file .dl{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important; transition:none !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hero-inner">
+      <a class="brand" href="./"><span class="emoji" aria-hidden="true">🏫</span>김교실</a>
+      <p class="tagline">
+        수업 자료와 놀이 아이디어, 그리고 교실에서 있었던 이야기를
+        하나씩 모아 두는 공간입니다.
+      </p>
+      <div class="hero-meta">
+        <span class="chip">📚 수업 자료 · 활동지</span>
+        <span class="chip">🎲 놀이 아이디어</span>
+        <span class="chip">✏️ 교실 기록</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="toolbar" aria-label="검색 및 분류">
+    <div class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
+      <label class="sr-only" for="q">글 검색</label>
+      <input id="q" type="search" placeholder="제목·내용·태그로 찾아보기" autocomplete="off">
+    </div>
+    <div class="filters" id="filters" role="group" aria-label="카테고리 필터"></div>
+  </section>
+
+  <div class="result-line" id="resultLine" hidden>
+    <span id="resultText"></span>
+  </div>
+
+  <main>
+    <div class="post-list" id="list"></div>
+
+    <div class="empty" id="empty" hidden>
+      <div class="art" aria-hidden="true">🌱</div>
+      <h2>김교실이 깔끔하게 준비되었어요!</h2>
+      <p>곧 첫 번째 수업 자료와 이야기가 채워집니다.</p>
+    </div>
+
+    <div class="empty" id="noResult" hidden>
+      <div class="art" aria-hidden="true">🔎</div>
+      <h2>찾으시는 글이 없어요</h2>
+      <p>다른 낱말로 검색하거나 분류를 ‘전체’로 바꿔 보세요.</p>
+    </div>
+  </main>
+
+  <footer>
+    <span>🏫 김교실</span>
+    <span>자료는 각 글을 열어 파일을 눌러 바로 내려받을 수 있어요.</span>
+  </footer>
+</div>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div class="meta">
+        <span class="cat" id="mCat"></span>
+        <span class="date" id="mDate"></span>
+        <h2 id="mTitle"></h2>
+      </div>
+      <button class="close" id="mClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="body-text" id="mBody"></div>
+      <div class="attach" id="mAttach" hidden>
+        <h3>📎 첨부 자료</h3>
+        <div class="files" id="mFiles"></div>
+      </div>
+      <div class="tags" id="mTags"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var CATEGORIES = ["전체", "수업 자료", "놀이 아이디어", "교실 기록", "공지·안내"];
+  var CATEGORY_ALIASES = {
+    "수업자료": "수업 자료", "수업 자료": "수업 자료", "자료": "수업 자료",
+    "놀이아이디어": "놀이 아이디어", "놀이 아이디어": "놀이 아이디어", "놀이": "놀이 아이디어",
+    "교실기록": "교실 기록", "교실 기록": "교실 기록", "기록": "교실 기록",
+    "공지": "공지·안내", "공지·안내": "공지·안내", "안내": "공지·안내", "공지사항": "공지·안내"
+  };
+
+  var posts = [];
+  var activeCat = "전체";
+  var query = "";
+
+  var el = {
+    filters: document.getElementById("filters"),
+    q: document.getElementById("q"),
+    list: document.getElementById("list"),
+    empty: document.getElementById("empty"),
+    noResult: document.getElementById("noResult"),
+    resultLine: document.getElementById("resultLine"),
+    resultText: document.getElementById("resultText"),
+    modal: document.getElementById("modal"),
+    mCat: document.getElementById("mCat"),
+    mDate: document.getElementById("mDate"),
+    mTitle: document.getElementById("mTitle"),
+    mBody: document.getElementById("mBody"),
+    mTags: document.getElementById("mTags"),
+    mAttach: document.getElementById("mAttach"),
+    mFiles: document.getElementById("mFiles")
+  };
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function catOf(p) {
+    var raw = (p.category || "").trim();
+    return CATEGORY_ALIASES[raw] || raw || "교실 기록";
+  }
+
+  function fmtDate(v) {
+    if (!v) return "";
+    var m = String(v).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return String(v);
+    return m[1] + ". " + Number(m[2]) + ". " + Number(m[3]) + ".";
+  }
+
+  function fmtSize(b) {
+    var n = Number(b);
+    if (!n || n <= 0) return "";
+    var u = ["B", "KB", "MB", "GB"], i = 0;
+    while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+    return (i === 0 ? n : n.toFixed(n < 10 ? 1 : 0)) + u[i];
+  }
+
+  function summarize(p) {
+    var text = String(p.excerpt || p.body || p.summary || "").replace(/\s+/g, " ").trim();
+    return text.length > 160 ? text.slice(0, 160) + "…" : text;
+  }
+
+  function attachmentCount(p) {
+    return Array.isArray(p.files) ? p.files.length : (Array.isArray(p.attachments) ? p.attachments.length : 0);
+  }
+
+  function filesOf(p) {
+    var arr = Array.isArray(p.files) ? p.files : (Array.isArray(p.attachments) ? p.attachments : []);
+    return arr.map(function (f) {
+      if (typeof f === "string") return { name: f.split("/").pop(), path: f, size: 0 };
+      return {
+        name: f.name || String(f.path || "").split("/").pop(),
+        path: f.path || f.url || "",
+        size: f.size || 0
+      };
+    }).filter(function (f) { return f.path; });
+  }
+
+  function extLabel(path) {
+    var m = String(path).split("?")[0].match(/\.([A-Za-z0-9]{1,5})$/);
+    return m ? m[1].toUpperCase() : "FILE";
+  }
+
+  function sorted() {
+    return posts.slice().sort(function (a, b) {
+      var da = String(a.date || ""), db = String(b.date || "");
+      return da < db ? 1 : da > db ? -1 : 0;
+    });
+  }
+
+  function matches(p) {
+    if (activeCat !== "전체" && catOf(p) !== activeCat) return false;
+    if (!query) return true;
+    var hay = [p.title, p.excerpt, p.summary, p.body, (p.tags || []).join(" ")].join(" ").toLowerCase();
+    return hay.indexOf(query) !== -1;
+  }
+
+  function renderFilters() {
+    var counts = {};
+    posts.forEach(function (p) { var c = catOf(p); counts[c] = (counts[c] || 0) + 1; });
+    el.filters.innerHTML = CATEGORIES.map(function (c) {
+      var n = c === "전체" ? posts.length : (counts[c] || 0);
+      var label = c + (posts.length ? '<span class="count">' + n + "</span>" : "");
+      return '<button class="filter" type="button" data-cat="' + esc(c) + '" aria-pressed="' +
+        (c === activeCat ? "true" : "false") + '">' + label + "</button>";
+    }).join("");
+  }
+
+  function render() {
+    var shown = sorted().filter(matches);
+    el.list.innerHTML = shown.map(function (p, i) {
+      var n = attachmentCount(p);
+      return '<button class="post" type="button" data-i="' + i + '">' +
+        '<div class="post-top"><span class="cat">' + esc(catOf(p)) + "</span>" +
+        (p.date ? '<span class="date">' + esc(fmtDate(p.date)) + "</span>" : "") + "</div>" +
+        "<h3>" + esc(p.title || "제목 없음") + "</h3>" +
+        (summarize(p) ? '<p class="excerpt">' + esc(summarize(p)) + "</p>" : "") +
+        '<div class="post-bottom">' +
+        (n ? '<span class="mini">📎 자료 ' + n + "개</span>" : "") +
+        (p.tags || []).slice(0, 3).map(function (t) { return '<span class="mini">#' + esc(t) + "</span>"; }).join("") +
+        "</div></button>";
+    }).join("");
+
+    el.list.querySelectorAll(".post").forEach(function (btn) {
+      btn.addEventListener("click", function () { openPost(shown[Number(btn.dataset.i)]); });
+    });
+
+    var none = posts.length === 0;
+    el.empty.hidden = !none;
+    el.noResult.hidden = none || shown.length > 0;
+    el.resultLine.hidden = none || shown.length === 0;
+    el.resultText.innerHTML = "<strong>" + shown.length + "</strong>개의 글";
+    renderFilters();
+  }
+
+  function openPost(p) {
+    if (!p) return;
+    el.mCat.textContent = catOf(p);
+    el.mDate.textContent = p.date ? fmtDate(p.date) : "";
+    el.mTitle.textContent = p.title || "제목 없음";
+
+    var body = String(p.body || p.excerpt || "").trim();
+    el.mBody.innerHTML = body
+      ? body.split(/\n{2,}/).map(function (chunk) {
+          return "<p>" + esc(chunk.replace(/^\n+|\n+$/g, "")) + "</p>";
+        }).join("")
+      : '<p style="color:#9AA091">아직 본문이 없습니다.</p>';
+
+    var files = filesOf(p);
+    el.mAttach.hidden = files.length === 0;
+    el.mFiles.innerHTML = files.map(function (f) {
+      var size = fmtSize(f.size);
+      return '<a class="file" href="' + esc(encodeURI(f.path)) + '" download>' +
+        '<span class="ic">' + esc(extLabel(f.path)) + "</span>" +
+        '<span class="info"><span class="name">' + esc(f.name) + "</span>" +
+        (size ? '<span class="size">' + esc(size) + "</span>" : "") + "</span>" +
+        '<span class="dl">⬇ 받기</span></a>';
+    }).join("");
+
+    el.mTags.innerHTML = (p.tags || []).map(function (t) { return '<span class="tag">#' + esc(t) + "</span>"; }).join("");
+
+    el.modal.hidden = false;
+    document.body.classList.add("locked");
+    el.mClose.focus();
+  }
+
+  function closeModal() {
+    el.modal.hidden = true;
+    document.body.classList.remove("locked");
+  }
+
+  el.filters.addEventListener("click", function (e) {
+    var btn = e.target.closest(".filter");
+    if (!btn) return;
+    activeCat = btn.dataset.cat;
+    render();
+  });
+
+  el.q.addEventListener("input", function () {
+    query = el.q.value.trim().toLowerCase();
+    render();
+  });
+
+  el.mClose.addEventListener("click", closeModal);
+  el.modal.addEventListener("click", function (e) { if (e.target === el.modal) closeModal(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !el.modal.hidden) closeModal();
+  });
+
+  fetch("./posts.json", { cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (data) {
+      posts = Array.isArray(data) ? data : (Array.isArray(data.posts) ? data.posts : []);
+      render();
+    })
+    .catch(function (err) {
+      posts = [];
+      render();
+      console.warn("posts.json을 읽지 못했습니다:", err);
+    });
+})();
+</script>
+</body>
+</html>
