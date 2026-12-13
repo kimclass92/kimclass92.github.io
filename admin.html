@@ -894,7 +894,7 @@
       postsSha = out.content && out.content.sha ? out.content.sha : postsSha;
 
       ui.formOk.hidden = false;
-      ui.formOk.innerHTML = "올렸습니다. GitHub Pages에 반영되기까지 보통 30초~1분 걸립니다. <a href=\"./index.html\" target=\"_blank\" rel=\"noopener\">사이트에서 확인</a>";
+      ui.formOk.innerHTML = '올렸습니다. GitHub Pages 반영까지 보통 30초~1분(캐시에 따라 몇 분) 걸립니다. <a href="./?t=' + Date.now() + '" target="_blank" rel="noopener">지금 사이트에서 확인</a>';
       setStatus(ui.formStatus, "", "");
       ui.postForm.reset();
       ui.pDate.value = todayLocal();
