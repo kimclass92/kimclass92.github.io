@@ -165,6 +165,16 @@
   .iconbtn.del:hover{background:var(--danger-soft); color:var(--danger); border-color:var(--danger-line)}
   .iconbtn svg{width:13px; height:13px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
 
+  .cover-pick{display:flex; align-items:flex-start; gap:14px; flex-wrap:wrap}
+  .cover-preview{
+    flex:0 0 auto; width:84px; height:112px; border-radius:10px;
+    border:1px dashed var(--line-strong); background:var(--bg-soft);
+    display:grid; place-items:center; overflow:hidden; color:var(--ink-4);
+  }
+  .cover-preview img{width:100%; height:100%; object-fit:cover; display:block}
+  .cover-preview .ph{font-size:11px; letter-spacing:-0.005em}
+  .cover-actions{flex:1; min-width:180px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding-top:2px}
+
   .drop{
     display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap;
     padding:26px 18px;
@@ -212,6 +222,11 @@
     flex:0 0 auto; padding:2px 7px; border-radius:5px;
     background:var(--accent-soft); color:var(--accent); font-size:11px; font-weight:600;
   }
+  .prow .pthumb{
+    flex:0 0 auto; width:34px; height:45px; border-radius:7px;
+    border:1px solid var(--line); background:var(--bg-mute); overflow:hidden;
+  }
+  .prow .pthumb img{width:100%; height:100%; object-fit:cover; display:block}
   .emptyline{padding:22px; text-align:center; color:var(--ink-4); font-size:13px}
 
   .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0}
@@ -283,8 +298,14 @@
     <label for="cfgTitle">사이트 제목</label>
     <input id="cfgTitle" type="text" maxlength="40">
 
-    <label for="cfgSubtitle">소개 문구</label>
+    <label for="cfgSubtitle">소개 문구 <span class="opt">— 사이드바 ‘김교실 안내’에 보입니다</span></label>
     <textarea id="cfgSubtitle" rows="2" maxlength="160"></textarea>
+
+    <label for="cfgBannerTitle">배너 제목</label>
+    <input id="cfgBannerTitle" type="text" maxlength="60">
+
+    <label for="cfgBannerSubtitle">배너 부제목</label>
+    <input id="cfgBannerSubtitle" type="text" maxlength="120">
 
     <label>카테고리 탭</label>
     <div class="cat-editor" id="catList"></div>
@@ -321,6 +342,17 @@
 
       <label for="pTags">태그 <span class="opt">— 쉼표로 구분</span></label>
       <input id="pTags" type="text" placeholder="가을, 과학, 만 5세">
+
+      <label>대표 표지 이미지 <span class="opt">— 선택. 비우면 첨부한 이미지 첫 장, 그것도 없으면 자동 표지 카드로 나옵니다</span></label>
+      <div class="cover-pick">
+        <div class="cover-preview" id="coverPreview"><span class="ph">표지 없음</span></div>
+        <div class="cover-actions">
+          <button class="btn ghost sm" type="button" id="coverPickBtn">이미지 선택</button>
+          <button class="btn ghost sm" type="button" id="coverClearBtn" disabled>표지 비우기</button>
+          <span class="muted small" id="coverName">세로형(3:4) 이미지를 권장합니다.</span>
+          <input id="pCover" type="file" accept="image/*" hidden>
+        </div>
+      </div>
 
       <label>첨부 파일 <span class="opt">— 여러 개 선택하거나 아래로 끌어다 놓으세요</span></label>
       <div class="drop" id="drop">
@@ -366,14 +398,24 @@
   var DEFAULT_CONFIG = {
     title: "김교실",
     subtitle: "수업 자료와 놀이 아이디어, 교실 이야기를 기록하고 나누는 아카이브",
+    bannerTitle: "김교실 · 유치원 수업 자료와 놀이 아이디어 아카이브",
+    bannerSubtitle: "내일 수업에 바로 쓰는 활동지와 놀이 아이디어를 모아 둡니다.",
     categories: ["수업 자료", "놀이 아이디어", "교실 기록", "공지·안내"]
   };
 
   var token = "";
-  var cfg = { title: DEFAULT_CONFIG.title, subtitle: DEFAULT_CONFIG.subtitle, categories: DEFAULT_CONFIG.categories.slice() };
+  var cfg = {
+    title: DEFAULT_CONFIG.title,
+    subtitle: DEFAULT_CONFIG.subtitle,
+    bannerTitle: DEFAULT_CONFIG.bannerTitle,
+    bannerSubtitle: DEFAULT_CONFIG.bannerSubtitle,
+    categories: DEFAULT_CONFIG.categories.slice()
+  };
   var cfgSha = null;
   var postsSha = null;
   var picked = [];
+  var coverFile = null;
+  var coverUrl = "";
 
   var $ = function (id) { return document.getElementById(id); };
 
@@ -383,7 +425,10 @@
     connectStatus: $("connectStatus"), connectAlert: $("connectAlert"),
     tokenId: $("tokenId"), checkBtn: $("checkBtn"), logoutBtn: $("logoutBtn"),
     settingsCard: $("settingsCard"), cfgTitle: $("cfgTitle"), cfgSubtitle: $("cfgSubtitle"),
+    cfgBannerTitle: $("cfgBannerTitle"), cfgBannerSubtitle: $("cfgBannerSubtitle"),
     catList: $("catList"), addCat: $("addCat"), saveCfg: $("saveCfg"), reloadCfg: $("reloadCfg"), cfgStatus: $("cfgStatus"),
+    coverPreview: $("coverPreview"), coverPickBtn: $("coverPickBtn"), coverClearBtn: $("coverClearBtn"),
+    pCover: $("pCover"), coverName: $("coverName"),
     editorCard: $("editorCard"), postForm: $("postForm"), pCat: $("pCat"), pDate: $("pDate"),
     pTitle: $("pTitle"), pExcerpt: $("pExcerpt"), pBody: $("pBody"), pTags: $("pTags"),
     drop: $("drop"), pickBtn: $("pickBtn"), pFiles: $("pFiles"), fileList: $("fileList"),
@@ -493,9 +538,16 @@
     var cats = Array.isArray(c.categories) ? c.categories : DEFAULT_CONFIG.categories;
     cats = cats.map(function (v) { return String(v == null ? "" : v).trim(); })
       .filter(function (v, i, arr) { return v && arr.indexOf(v) === i; });
+    var banner = c.banner && typeof c.banner === "object" ? c.banner : {};
+    var pick = function (a, b, def) {
+      var v = (typeof a === "string" && a.trim()) ? a.trim() : ((typeof b === "string" && b.trim()) ? b.trim() : "");
+      return v || def;
+    };
     return {
       title: (typeof c.title === "string" && c.title.trim()) ? c.title.trim() : DEFAULT_CONFIG.title,
       subtitle: (typeof c.subtitle === "string" && c.subtitle.trim()) ? c.subtitle.trim() : DEFAULT_CONFIG.subtitle,
+      bannerTitle: pick(c.bannerTitle, banner.title, DEFAULT_CONFIG.bannerTitle),
+      bannerSubtitle: pick(c.bannerSubtitle, banner.subtitle, DEFAULT_CONFIG.bannerSubtitle),
       categories: cats.length ? cats : DEFAULT_CONFIG.categories.slice()
     };
   }
@@ -511,6 +563,8 @@
   function renderCfgInputs() {
     ui.cfgTitle.value = cfg.title;
     ui.cfgSubtitle.value = cfg.subtitle;
+    ui.cfgBannerTitle.value = cfg.bannerTitle;
+    ui.cfgBannerSubtitle.value = cfg.bannerSubtitle;
     renderCatRows();
     fillSelect();
   }
@@ -577,6 +631,8 @@
   function collectCfgEdits() {
     cfg.title = ui.cfgTitle.value.trim();
     cfg.subtitle = ui.cfgSubtitle.value.trim();
+    cfg.bannerTitle = ui.cfgBannerTitle.value.trim();
+    cfg.bannerSubtitle = ui.cfgBannerSubtitle.value.trim();
     var vals = [];
     ui.catList.querySelectorAll(".cat-input").forEach(function (inp) { vals.push(inp.value.trim()); });
     cfg.categories = vals;
@@ -585,6 +641,8 @@
   function validateCfg() {
     if (!cfg.title) return "사이트 제목을 적어 주세요.";
     if (!cfg.subtitle) return "소개 문구를 적어 주세요.";
+    if (!cfg.bannerTitle) return "배너 제목을 적어 주세요.";
+    if (!cfg.bannerSubtitle) return "배너 부제목을 적어 주세요.";
     if (!cfg.categories.length) return "카테고리를 하나 이상 남겨 주세요.";
     for (var i = 0; i < cfg.categories.length; i++) {
       var v = cfg.categories[i];
@@ -602,7 +660,13 @@
     ui.saveCfg.disabled = true;
     setStatus(ui.cfgStatus, "저장하는 중…", "");
     try {
-      var payload = { title: cfg.title, subtitle: cfg.subtitle, categories: cfg.categories };
+      var payload = {
+        title: cfg.title,
+        subtitle: cfg.subtitle,
+        bannerTitle: cfg.bannerTitle,
+        bannerSubtitle: cfg.bannerSubtitle,
+        categories: cfg.categories
+      };
       var b64 = b64FromText(JSON.stringify(payload, null, 2) + "\n");
       var out = await putContent("config.json", b64, "사이트 설정 변경", cfgSha, false);
       cfgSha = out.content && out.content.sha ? out.content.sha : cfgSha;
@@ -731,6 +795,7 @@
     token = "";
     picked = [];
     renderFiles();
+    clearCover();
     ui.postForm.reset();
     connectedView(false);
     setStatus(ui.connectStatus, "", "");
@@ -781,6 +846,43 @@
     picked.splice(Number(b.dataset.rm), 1);
     renderFiles();
   });
+
+  /* ── 대표 표지 ── */
+  function renderCover() {
+    if (!ui.coverPreview) return;
+    if (coverFile) {
+      if (coverUrl) URL.revokeObjectURL(coverUrl);
+      coverUrl = URL.createObjectURL(coverFile);
+      ui.coverPreview.innerHTML = '<img src="' + coverUrl + '" alt="표지 미리보기">';
+      ui.coverName.textContent = coverFile.name + " (" + fmtSize(coverFile.size) + ")";
+      ui.coverClearBtn.disabled = false;
+    } else {
+      if (coverUrl) { URL.revokeObjectURL(coverUrl); coverUrl = ""; }
+      ui.coverPreview.innerHTML = '<span class="ph">표지 없음</span>';
+      ui.coverName.textContent = "세로형(3:4) 이미지를 권장합니다.";
+      ui.coverClearBtn.disabled = true;
+    }
+  }
+
+  function clearCover() { coverFile = null; renderCover(); }
+
+  ui.coverPickBtn && ui.coverPickBtn.addEventListener("click", function () { ui.pCover.click(); });
+  ui.pCover && ui.pCover.addEventListener("change", function () {
+    var f = ui.pCover.files && ui.pCover.files[0];
+    if (f) {
+      if (!/^image\//.test(f.type)) { window.alert("이미지 파일만 표지로 쓸 수 있어요."); ui.pCover.value = ""; return; }
+      coverFile = f;
+      renderCover();
+    }
+    ui.pCover.value = "";
+  });
+  ui.coverClearBtn && ui.coverClearBtn.addEventListener("click", clearCover);
+
+  function stamp() {
+    var d = new Date();
+    var p = function (n) { return String(n).padStart(2, "0"); };
+    return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+  }
 
   ui.pickBtn && ui.pickBtn.addEventListener("click", function () { ui.pFiles.click(); });
   ui.pFiles && ui.pFiles.addEventListener("change", function () {
@@ -844,6 +946,10 @@
         return;
       }
     }
+    if (coverFile && coverFile.size > MAX_FILE) {
+      showAlert(ui.formAlert, "표지 이미지가 너무 큽니다(" + fmtSize(coverFile.size) + "). 90MB 이하 이미지를 써 주세요.");
+      return;
+    }
 
     // 같은 이름 파일이 있는지 먼저 확인
     if (picked.length) {
@@ -867,7 +973,16 @@
     setStatus(ui.formStatus, "올리는 중…", "");
 
     var uploaded = [];
+    var thumbnail = "";
     try {
+      if (coverFile) {
+        setStatus(ui.formStatus, "표지 이미지 올리는 중…", "");
+        var coverPath = "files/cover-" + stamp() + "-" + sanitizeName(coverFile.name);
+        var coverBytes = await readFileBytes(coverFile);
+        await putContent(coverPath, b64FromBytes(coverBytes), "표지 업로드: " + coverFile.name, null, false);
+        thumbnail = coverPath;
+      }
+
       for (var j = 0; j < picked.length; j++) {
         var item = picked[j];
         item.state = ""; item.note = "올리는 중…"; renderFiles();
@@ -889,6 +1004,7 @@
       postsSha = fresh.sha;
       var list = fresh.value.slice();
       var post = { title: title, category: category, date: date, excerpt: excerpt, body: body, tags: tags, files: uploaded };
+      if (thumbnail) post.thumbnail = thumbnail;
       list.unshift(post);
       var out = await putContent("posts.json", b64FromText(JSON.stringify(list, null, 2) + "\n"), "글 추가: " + title, fresh.sha, false);
       postsSha = out.content && out.content.sha ? out.content.sha : postsSha;
@@ -900,6 +1016,7 @@
       ui.pDate.value = todayLocal();
       picked = [];
       renderFiles();
+      clearCover();
       renderPosts(list);
     } catch (err3) {
       var m = err3 && err3.message ? err3.message : "올리지 못했습니다";
@@ -928,7 +1045,9 @@
     ui.adminPosts.innerHTML = list.map(function (p, i) {
       var n = Array.isArray(p.files) ? p.files.length : (Array.isArray(p.attachments) ? p.attachments.length : 0);
       var sub = [p.date || "", n ? "자료 " + n + "개" : ""].filter(Boolean).join(" · ");
+      var th = adminThumb(p);
       return '<div class="prow">' +
+        (th ? '<span class="pthumb"><img src="' + escapeHtml(encodeURI(th)) + '" alt="" loading="lazy"></span>' : "") +
         '<span class="cat">' + escapeHtml(p.category || "미분류") + "</span>" +
         '<span class="pmeta"><span class="ptitle">' + escapeHtml(p.title || "제목 없음") + "</span>" +
         '<span class="psub">' + escapeHtml(sub) + "</span></span>" +
@@ -964,8 +1083,20 @@
 
   ui.refreshBtn && ui.refreshBtn.addEventListener("click", function () { loadPosts(); });
 
+  function adminThumb(p) {
+    var t = p && (p.thumbnail || p.cover || p.image);
+    if (t) return String(t);
+    var arr = p && (Array.isArray(p.files) ? p.files : (Array.isArray(p.attachments) ? p.attachments : []));
+    for (var i = 0; arr && i < arr.length; i++) {
+      var path = typeof arr[i] === "string" ? arr[i] : (arr[i] && (arr[i].path || arr[i].url));
+      if (path && /\.(png|jpe?g|gif|webp|avif|svg)$/i.test(path)) return String(path);
+    }
+    return "";
+  }
+
   /* ── 시작 ── */
   ui.pDate && (ui.pDate.value = todayLocal());
+  renderCover();
   connectedView(false);
 
   var saved = "";
