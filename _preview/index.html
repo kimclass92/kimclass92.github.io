@@ -286,9 +286,9 @@
     pointer-events:none;
   }
   .gen::before{
-    content:""; position:absolute; right:14px; top:52px;
+    content:""; position:absolute; left:-16px; bottom:44px;
     width:52px; height:52px; border-radius:50%;
-    border:1px solid rgba(255,255,255,.9);
+    border:1px solid rgba(255,255,255,.8);
     pointer-events:none;
   }
   .gen-top{position:relative; z-index:1; display:flex}
@@ -491,12 +491,18 @@
   .close svg{width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.9; stroke-linecap:round}
   .sheet-body{padding:0 24px 26px; overflow-y:auto; -webkit-overflow-scrolling:touch}
   .sheet-cover{
-    margin:0 -24px 22px;
-    background:var(--bg-mute);
-    max-height:340px; overflow:hidden;
+    margin:0 -24px 22px; padding:20px;
+    display:grid; place-items:center;
+    background:linear-gradient(180deg,#F8FAFC,#F1F5F9);
     border-bottom:1px solid var(--line);
   }
-  .sheet-cover img{display:block; width:100%; height:340px; object-fit:cover}
+  .sheet-cover img{
+    display:block; width:auto; height:auto;
+    max-width:100%; max-height:320px;
+    object-fit:contain;
+    border-radius:10px;
+    box-shadow:0 2px 4px rgba(15,23,42,.06), 0 10px 24px rgba(15,23,42,.1);
+  }
   .body-text p{
     margin:0 0 1.05em;
     font-size:15px; line-height:1.85; letter-spacing:-0.012em; color:var(--ink-2);
@@ -562,7 +568,11 @@
     :root{--topbar-h:58px}
     .wrap{padding:0 16px}
     .topbar-inner{padding:0 16px; gap:10px}
-    .catnav-in{padding:0 16px; gap:22px}
+    .catnav-in{
+      padding:0 16px; gap:22px;
+      -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px), transparent);
+      mask-image:linear-gradient(90deg,#000 calc(100% - 24px), transparent);
+    }
     .banner{margin-top:16px; padding:26px 20px; border-radius:14px}
     .banner h1{font-size:21px; line-height:1.36}
     .banner-sub{margin-top:9px; font-size:13px; line-height:1.65}
@@ -580,14 +590,14 @@
     .gen{padding:11px 10px}
     .gen-title{font-size:12.5px; -webkit-line-clamp:4}
     .gen-chip{font-size:9.5px; padding:2px 7px}
-    .gen::before{width:40px; height:40px; right:10px; top:42px}
+    .gen::before{width:40px; height:40px; left:-12px; bottom:38px}
     .gen::after{width:96px; height:96px; right:-32px; bottom:-38px}
     .sheet{max-width:none; max-height:92vh; border-radius:16px 16px 0 0}
     .modal{padding:0; align-items:end}
     .sheet-head{padding:18px 16px 14px}
     .sheet-body{padding:0 16px 24px}
-    .sheet-cover{margin:0 -16px 18px}
-    .sheet-cover img{height:250px}
+    .sheet-cover{margin:0 -16px 18px; padding:16px}
+    .sheet-cover img{max-height:260px}
     .file .dl span{display:none}
     footer{padding-bottom:40px}
   }
@@ -611,7 +621,7 @@
       <button class="iconbtn" id="mSearchBtn" type="button" aria-label="검색 열기" aria-expanded="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
       </button>
-      <a class="link" href="admin.html">
+      <a class="link" href="admin.html" aria-label="관리자">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a3.2 3.2 0 0 1 3.2 3.2V9h1.6a1.4 1.4 0 0 1 1.4 1.4v7.2a1.4 1.4 0 0 1-1.4 1.4H7.2a1.4 1.4 0 0 1-1.4-1.4v-7.2A1.4 1.4 0 0 1 7.2 9h1.6V7.2A3.2 3.2 0 0 1 12 4Z"></path><path d="M10.4 9V7.2a1.6 1.6 0 0 1 3.2 0V9"></path></svg>
         <span>관리자</span>
       </a>
@@ -948,7 +958,7 @@
         "</span>";
     }
     return '<button class="pcard" type="button" data-i="' + i + '">' +
-      '<span class="thumb">' + inner + "</span>" +
+      '<span class="thumb" aria-hidden="true">' + inner + "</span>" +
       '<span class="ptitle">' + esc(p.title || "제목 없음") + "</span>" +
       '<span class="pmeta">' + esc(catOf(p)) + (p.date ? " · " + esc(fmtDate(p.date)) : "") + "</span>" +
       "</button>";
