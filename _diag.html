@@ -14,16 +14,20 @@ iframe{width:1200px;height:900px;border:0;background:#fff;display:block}</style>
 <script>
 var msgs = [];
 window.__msgs = msgs;
-addEventListener("message", function (e) { msgs.push(String(e.data)); document.getElementById("log").textContent = "수집된 오류: " + JSON.stringify(msgs); });
+addEventListener("message", function (e) {
+  msgs.push(String(e.data));
+  document.getElementById("log").textContent = "수집된 오류: " + JSON.stringify(msgs);
+});
 
 var target = new URLSearchParams(location.search).get("p") || "/index.html";
+var inject = '<base href="/"><scr' + 'ipt>window.__errs=[];'
+  + 'addEventListener("error", function (e) { parent.postMessage("ERR: " + (e.message || e), "*"); });'
+  + 'addEventListener("unhandledrejection", function (e) { parent.postMessage("REJ: " + (e.reason && e.reason.message ? e.reason.message : e.reason), "*"); });'
+  + '</scr' + 'ipt>';
+
 fetch(target + (target.indexOf("?") === -1 ? "?" : "&") + "v=" + Date.now(), { cache: "no-store" })
   .then(function (r) { return r.text(); })
   .then(function (html) {
-    var inject = '<base href="/"><scr' + 'ipt>window.__errs=[];
-addEventListener("error", function (e) { parent.postMessage("ERR: " + (e.message || e), "*"); });
-addEventListener("unhandledrejection", function (e) { parent.postMessage("REJ: " + (e.reason && e.reason.message ? e.reason.message : e.reason), "*"); });
-</scr' + 'ipt>';
     document.getElementById("f").srcdoc = html.replace("<head>", "<head>" + inject);
     document.getElementById("log").textContent = "수집된 오류: [] (로드: " + target + ")";
   })
