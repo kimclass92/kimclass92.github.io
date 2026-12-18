@@ -742,7 +742,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5 12.3 19.2a5 5 0 0 1-7.1-7.1l8-8a3.3 3.3 0 0 1 4.7 4.7l-8 8a1.7 1.7 0 0 1-2.4-2.4l7.4-7.4"></path></svg>
           첨부 자료
         </h3>
-        <div class="files" id="mFiles"></div>
+        <div class="files" id="mFileList"></div>
       </div>
       <div class="tags" id="mTags"></div>
     </div>
@@ -786,7 +786,7 @@
    "catSections","resultView","resultTitle","resultCount","resultGrid","resultBack","emptyAll","noResult",
    "sideList","sideTotal",
    "q","q2","mSearchBtn","mSearch","searchForm",
-   "modal","mCat","mDate","mTitle","mCover","mCoverImg","mBody","mAttach","mFiles","mTags","mClose","main"
+   "modal","mCat","mDate","mTitle","mCover","mCoverImg","mBody","mAttach","mFileList","mTags","mClose","main"
   ].forEach(function (id) { el[id] = document.getElementById(id); });
 
   var ICON_CLIP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5 12.3 19.2a5 5 0 0 1-7.1-7.1l8-8a3.3 3.3 0 0 1 4.7 4.7l-8 8a1.7 1.7 0 0 1-2.4-2.4l7.4-7.4"></path></svg>';
@@ -1085,7 +1085,7 @@
 
     var files = filesOf(p);
     el.mAttach.hidden = files.length === 0;
-    el.mFiles.innerHTML = files.map(function (f) {
+    el.mFileList.innerHTML = files.map(function (f) {
       var size = fmtSize(f.size);
       var ic = isImage(f.path)
         ? '<img src="' + esc(encodeURI(f.path)) + '" alt="">'
