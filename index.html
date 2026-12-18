@@ -410,21 +410,6 @@
   }
   .catlist li.sub button.is-active::before{background:var(--accent)}
 
-  .about p{margin:0; color:var(--ink-3); font-size:13px; line-height:1.75; letter-spacing:-0.012em; word-break:keep-all}
-  .stats{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:16px 0 0}
-  .stat{
-    border:1px solid var(--bg-mute); border-radius:9px; background:var(--bg-soft);
-    padding:9px 10px;
-  }
-  .stat dt{font-size:10.5px; font-weight:600; letter-spacing:0; color:var(--ink-4)}
-  .stat dd{margin:2px 0 0; font-size:14px; font-weight:800; letter-spacing:-0.03em; color:var(--ink); font-variant-numeric:tabular-nums}
-  .stat dd.sm{font-size:12.5px; font-weight:700; letter-spacing:-0.01em}
-  .about .note{
-    margin-top:14px; padding-top:12px; border-top:1px solid var(--bg-mute);
-    display:flex; align-items:center; gap:6px;
-    color:var(--ink-4); font-size:11.5px; letter-spacing:-0.005em;
-  }
-  .about .note svg{width:12px; height:12px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:0 0 auto}
 
   /* ── 푸터 ── */
   footer{
@@ -726,20 +711,6 @@
         </div>
         <ul class="catlist" id="sideList"></ul>
       </section>
-      <section class="side-card about">
-        <div class="side-head"><h2>김교실 안내</h2></div>
-        <p id="aboutText">수업 자료와 놀이 아이디어, 교실 이야기를 기록하고 나누는 아카이브</p>
-        <dl class="stats">
-          <div class="stat"><dt>자료</dt><dd id="stPosts">0</dd></div>
-          <div class="stat"><dt>첨부 파일</dt><dd id="stFiles">0</dd></div>
-          <div class="stat"><dt>분류</dt><dd id="stCats">0</dd></div>
-          <div class="stat"><dt>최근 업데이트</dt><dd class="sm" id="stUpdated">—</dd></div>
-        </dl>
-        <p class="note">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 4.5 6.8v5.4c0 4.2 3.1 7.3 7.5 8.5 4.4-1.2 7.5-4.3 7.5-8.5V6.8Z"></path><path d="m9 12 2.2 2.2L15.5 10"></path></svg>
-          모든 자료는 무료로 내려받아 수업에 쓰실 수 있습니다.
-        </p>
-      </section>
     </aside>
   </div>
 
@@ -787,7 +758,7 @@
     subtitle: "수업 자료와 놀이 아이디어, 교실 이야기를 기록하고 나누는 아카이브",
     bannerTitle: "김교실 · 유치원 수업 자료와 놀이 아이디어 아카이브",
     bannerSubtitle: "내일 수업에 바로 쓰는 활동지와 놀이 아이디어를 모아 둡니다.",
-    categories: ["수업 자료", "놀이 아이디어", "교육정보", "공지·안내"]
+    categories: ["공지·안내", "수업 자료", "놀이 아이디어", "교육정보", "수다방"]
   };
 
   var config = {
@@ -813,7 +784,7 @@
   var el = {};
   ["bannerTitle","bannerSubtitle","mCount","mUpdated","mFiles","catnav","homeView","latestSec","latestGrid","latestCount",
    "catSections","resultView","resultTitle","resultCount","resultGrid","resultBack","emptyAll","noResult",
-   "sideList","sideTotal","aboutText","stPosts","stFiles","stCats","stUpdated",
+   "sideList","sideTotal",
    "q","q2","mSearchBtn","mSearch","searchForm",
    "modal","mCat","mDate","mTitle","mCover","mCoverImg","mBody","mAttach","mFiles","mTags","mClose","main"
   ].forEach(function (id) { el[id] = document.getElementById(id); });
@@ -853,7 +824,6 @@
     document.title = c.title + " · 유치원 수업 자료와 놀이 아이디어";
     if (el.bannerTitle) el.bannerTitle.textContent = c.bannerTitle;
     if (el.bannerSubtitle) el.bannerSubtitle.textContent = c.bannerSubtitle;
-    if (el.aboutText) el.aboutText.textContent = c.subtitle;
   }
 
   function catOf(p) {
@@ -1005,10 +975,6 @@
     el.mCount.textContent = String(posts.length);
     el.mFiles.innerHTML = "<b>" + totalFiles + "</b>개의 첨부 파일";
     el.mUpdated.textContent = latest ? "최근 업데이트 " + fmtDate(latest) : "최근 업데이트 —";
-    el.stPosts.textContent = String(posts.length);
-    el.stFiles.textContent = String(totalFiles);
-    el.stCats.textContent = String(categoryList().length);
-    el.stUpdated.textContent = latest ? fmtDate(latest) : "—";
   }
 
   function sectionHTML(cat, items, shown) {
