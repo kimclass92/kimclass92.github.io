@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>김교실 · 유치원 수업 자료와 놀이 아이디어</title>
-<meta name="description" content="김교실 — 유치원 수업 자료와 놀이 아이디어, 교실 기록을 모아 두는 공간">
+<meta name="description" content="김교실 — 유치원 수업 자료와 놀이 아이디어, 교육정보를 모아 두는 공간">
 <meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -787,7 +787,7 @@
     subtitle: "수업 자료와 놀이 아이디어, 교실 이야기를 기록하고 나누는 아카이브",
     bannerTitle: "김교실 · 유치원 수업 자료와 놀이 아이디어 아카이브",
     bannerSubtitle: "내일 수업에 바로 쓰는 활동지와 놀이 아이디어를 모아 둡니다.",
-    categories: ["수업 자료", "놀이 아이디어", "교실 기록", "공지·안내"]
+    categories: ["수업 자료", "놀이 아이디어", "교육정보", "공지·안내"]
   };
 
   var config = {
@@ -801,7 +801,7 @@
   var CATEGORY_ALIASES = {
     "수업자료": "수업 자료", "수업 자료": "수업 자료", "자료": "수업 자료",
     "놀이아이디어": "놀이 아이디어", "놀이 아이디어": "놀이 아이디어", "놀이": "놀이 아이디어",
-    "교실기록": "교실 기록", "교실 기록": "교실 기록", "기록": "교실 기록",
+    "교육정보": "교육정보", "교육 정보": "교육정보", "교실기록": "교육정보", "교실 기록": "교육정보", "기록": "교육정보",
     "공지": "공지·안내", "공지·안내": "공지·안내", "안내": "공지·안내", "공지사항": "공지·안내"
   };
 
@@ -858,7 +858,7 @@
 
   function catOf(p) {
     var raw = str(p.category);
-    return CATEGORY_ALIASES[raw] || raw || "교실 기록";
+    return CATEGORY_ALIASES[raw] || raw || "교육정보";
   }
 
   function categoryList() {
