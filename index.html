@@ -493,6 +493,26 @@
     word-break:keep-all; white-space:pre-wrap;
   }
   .body-text p:last-child{margin-bottom:0}
+  .body-text p a.body-link{
+    color:var(--accent); text-decoration:underline; text-underline-offset:2px;
+    word-break:break-all;
+  }
+  .body-text p a.body-link:hover{color:#3730A3}
+  /* ── 바로가기 버튼 ── */
+  .quicklinks{margin-top:22px; display:flex; flex-wrap:wrap; gap:10px}
+  .quicklink{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:12px 20px; border-radius:999px;
+    background:var(--accent); color:#fff;
+    font-size:14.5px; font-weight:700; letter-spacing:-0.015em; line-height:1.2;
+    box-shadow:0 4px 14px rgba(79,70,229,.28);
+    word-break:keep-all;
+    transition:background .16s ease, transform .16s ease, box-shadow .16s ease;
+  }
+  .quicklink:hover{background:#4338CA; color:#fff; transform:translateY(-1px); box-shadow:0 6px 18px rgba(79,70,229,.34)}
+  .quicklink:active{transform:none}
+  .quicklink:focus-visible{outline:2px solid var(--accent); outline-offset:3px}
+  .quicklink svg{width:15px; height:15px; flex:0 0 auto; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
   .attach{margin-top:26px; padding-top:20px; border-top:1px solid var(--line)}
   .attach h3{
     display:flex; align-items:center; gap:7px; margin:0 0 12px;
@@ -582,6 +602,7 @@
     .sheet-body{padding:0 16px 24px}
     .sheet-cover{margin:0 -16px 18px; padding:16px}
     .sheet-cover img{max-height:260px}
+    .quicklink{padding:11px 18px; font-size:14px}
     .file .dl span{display:none}
     footer{padding-bottom:40px}
   }
@@ -736,6 +757,7 @@
     <div class="sheet-body">
       <div class="sheet-cover" id="mCover" hidden><img id="mCoverImg" alt=""></div>
       <div class="body-text" id="mBody"></div>
+      <div class="quicklinks" id="mLinks" hidden></div>
       <div class="attach" id="mAttach" hidden>
         <h3>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5 12.3 19.2a5 5 0 0 1-7.1-7.1l8-8a3.3 3.3 0 0 1 4.7 4.7l-8 8a1.7 1.7 0 0 1-2.4-2.4l7.4-7.4"></path></svg>
@@ -785,11 +807,12 @@
    "resultView","resultTitle","resultCount","resultGrid","resultBack","emptyAll","noResult",
    "sideList","sideTotal",
    "q","q2","mSearchBtn","mSearch","searchForm",
-   "modal","mCat","mDate","mTitle","mCover","mCoverImg","mBody","mAttach","mFileList","mTags","mClose","main"
+   "modal","mCat","mDate","mTitle","mCover","mCoverImg","mBody","mLinks","mAttach","mFileList","mTags","mClose","main"
   ].forEach(function (id) { el[id] = document.getElementById(id); });
 
   var ICON_CLIP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5 12.3 19.2a5 5 0 0 1-7.1-7.1l8-8a3.3 3.3 0 0 1 4.7 4.7l-8 8a1.7 1.7 0 0 1-2.4-2.4l7.4-7.4"></path></svg>';
   var ICON_DOWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"></path><path d="m7 11 5 5 5-5"></path><path d="M5 20h14"></path></svg>';
+  var ICON_EXT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5"></path><path d="M19 5 11 13"></path><path d="M19 13.5V18a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18V7a1.5 1.5 0 0 1 1.5-1.5H10"></path></svg>';
 
   function on(node, ev, fn) { if (node) node.addEventListener(ev, fn); }
 
@@ -876,6 +899,42 @@
   }
 
   function isImage(path) { return IMG_RE.test(String(path || "").split("?")[0]); }
+
+  function linksOf(p) {
+    var out = [], seen = {};
+    function add(label, url) {
+      var u = str(url);
+      if (!/^https?:\/\//i.test(u) || seen[u]) return;
+      seen[u] = true;
+      out.push({ label: str(label) || u.replace(/^https?:\/\//i, "").replace(/\/$/, ""), url: u });
+    }
+    if (p && Array.isArray(p.links)) {
+      p.links.forEach(function (l) {
+        if (!l) return;
+        if (typeof l === "string") add("", l);
+        else add(l.label || l.title || l.text, l.url || l.href || l.link);
+      });
+    }
+    if (p && str(p.link)) add(p.linkLabel || p.link_label, p.link);
+    if (p && str(p.url)) add(p.urlLabel || p.url_label, p.url);
+    return out;
+  }
+
+  /* 이미 esc() 처리된 본문 글에서 https:// 주소를 클릭 가능한 링크로 바꾼다 */
+  function linkifyChunk(s) {
+    return s.replace(/https?:\/\/[^\s<]+/g, function (raw) {
+      var url = raw, tail = "";
+      for (;;) {
+        var last = url.charAt(url.length - 1);
+        if (/[.,;:!?]/.test(last)) { tail = last + tail; url = url.slice(0, -1); continue; }
+        if (last === ")" && (url.match(/\(/g) || []).length < (url.match(/\)/g) || []).length) { tail = last + tail; url = url.slice(0, -1); continue; }
+        if (last === "]" && (url.match(/\[/g) || []).length < (url.match(/\]/g) || []).length) { tail = last + tail; url = url.slice(0, -1); continue; }
+        break;
+      }
+      if (!url) return raw;
+      return '<a class="body-link" href="' + url + '" target="_blank" rel="noopener noreferrer">' + url + "</a>" + tail;
+    });
+  }
 
   function thumbOf(p) {
     var t = str(p.thumbnail) || str(p.cover) || str(p.image);
@@ -1053,9 +1112,16 @@
     var body = String(p.body || p.excerpt || "").trim();
     el.mBody.innerHTML = body
       ? body.split(/\n{2,}/).map(function (chunk) {
-          return "<p>" + esc(chunk.replace(/^\n+|\n+$/g, "")) + "</p>";
+          return "<p>" + linkifyChunk(esc(chunk.replace(/^\n+|\n+$/g, ""))) + "</p>";
         }).join("")
       : '<p style="color:#94A3B8">아직 본문이 없습니다.</p>';
+
+    var links = linksOf(p);
+    el.mLinks.hidden = links.length === 0;
+    el.mLinks.innerHTML = links.map(function (l) {
+      return '<a class="quicklink" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' +
+        "<span>" + esc(l.label) + "</span>" + ICON_EXT + "</a>";
+    }).join("");
 
     var files = filesOf(p);
     el.mAttach.hidden = files.length === 0;
