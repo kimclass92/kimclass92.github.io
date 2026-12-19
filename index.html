@@ -272,10 +272,11 @@
     gap:22px 16px;
   }
   .pcard{
-    display:block; width:100%; padding:0;
-    border:0; background:none; text-align:left; cursor:pointer;
+    position:relative; display:block; width:100%; padding:0;
+    border:0; background:none; text-align:left; cursor:pointer; color:inherit;
     -webkit-tap-highlight-color:transparent;
   }
+  .pcard-link{display:block; color:inherit; text-decoration:none; border-radius:8px}
   .pcard .thumb{
     position:relative; display:block;
     aspect-ratio:1 / 1;
@@ -286,7 +287,8 @@
     transition:transform .2s cubic-bezier(.2,.7,.3,1), box-shadow .2s ease, border-color .2s ease;
   }
   .pcard:hover .thumb{transform:translateY(-3px); box-shadow:var(--shadow-2); border-color:var(--line-strong)}
-  .pcard:focus-visible{outline:2px solid var(--accent); outline-offset:4px; border-radius:14px}
+  .pcard:focus-visible{outline:none}
+  .pcard-link:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radius:8px}
   .pcard .thumb img{width:100%; height:100%; object-fit:contain; display:block}
   .pcard .ptitle{
     display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
@@ -615,6 +617,7 @@
   }
   .card-like svg{width:14px; height:14px; flex:0 0 auto; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
   .card-like:hover{color:#E11D48; border-color:#FECDD3; background:#FFF1F2}
+  .pcard:hover .card-like{transform:translateY(-3px)}
   .card-like:active{transform:scale(.94)}
   .card-like:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
   .card-like.is-liked{color:#E11D48; background:#FFF1F2; border-color:#FDA4AF}
@@ -1435,10 +1438,13 @@
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4s-7.6-4.5-7.6-10.2A4.6 4.6 0 0 1 12 7.3a4.6 4.6 0 0 1 7.6 2.9C19.6 15.9 12 20.4 12 20.4Z"></path></svg>' +
       '<span class="cl-count"' + (count == null || (!liked && count === 0) ? " hidden" : "") + ">" + (count == null ? "" : fmtNum(count)) + "</span>" +
       "</button>";
-    return '<article class="pcard" role="button" tabindex="0" data-i="' + i + '">' +
-      '<span class="thumb">' + inner + likeHTML + "</span>" +
-      '<span class="ptitle">' + esc(p.title || "제목 없음") + "</span>" +
-      '<span class="pmeta">' + esc(catOf(p)) + (p.date ? " · " + esc(fmtDate(p.date)) : "") + "</span>" +
+    return '<article class="pcard" data-i="' + i + '">' +
+      '<span class="thumb" aria-hidden="true">' + inner + "</span>" +
+      likeHTML +
+      '<a class="pcard-link" href="?post=' + encodeURIComponent(id) + '" data-i="' + i + '">' +
+        '<span class="ptitle">' + esc(p.title || "제목 없음") + "</span>" +
+        '<span class="pmeta">' + esc(catOf(p)) + (p.date ? " · " + esc(fmtDate(p.date)) : "") + "</span>" +
+      "</a>" +
       "</article>";
   }
 
@@ -1448,11 +1454,8 @@
       card.addEventListener("click", function (e) {
         var like = e.target.closest ? e.target.closest(".card-like") : null;
         if (like) { e.stopPropagation(); likePost(like.dataset.likeId); return; }
+        if (e.target.closest && e.target.closest("a.pcard-link")) e.preventDefault();
         openPost(list[Number(card.dataset.i)]);
-      });
-      card.addEventListener("keydown", function (e) {
-        if (e.target !== card) return;
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPost(list[Number(card.dataset.i)]); }
       });
     });
     observeCardLikes(root);
