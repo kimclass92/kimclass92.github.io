@@ -1480,9 +1480,9 @@
           <label>시기별 <span class="opt">— 해당하는 것을 여러 개 고르세요. 빠른 필터 ‘시기별’에 자동으로 들어갑니다</span></label>
           <div class="pickchips" id="pickSeason" role="group" aria-label="시기별 선택"></div>
 
-          <label>주제별 <span class="opt">— 해당하는 것을 여러 개 고르세요. 빠른 필터 ‘주제별’에 자동으로 들어갑니다</span></label>
+          <label>주제별 <span class="opt">— 대표 주제 1개만 선택하세요. 빠른 필터 ‘주제별’에 자동으로 들어갑니다</span></label>
           <div class="pickchips" id="pickTopic" role="group" aria-label="주제별 선택"></div>
-          <p class="fine">고른 시기·주제 이름은 저장할 때 태그에 자동으로 들어갑니다. 태그 칸에 같은 이름이 이미 있으면 한 번만 저장돼요. (다시 누르면 선택이 풀립니다.)</p>
+          <p class="fine">주제별은 대표 1개만 선택할 수 있어요. 고른 시기·주제 이름은 저장할 때 태그에 자동으로 들어갑니다. 태그 칸에 같은 이름이 이미 있으면 한 번만 저장돼요. (다시 누르면 선택이 풀립니다.)</p>
         </div>
         <p class="fine" id="quickPickOff" hidden>시기별·주제별 선택은 <b>‘수업 자료’, ‘놀이 아이디어’</b> 글에만 적용됩니다. 지금 고른 분류의 글은 빠른 필터에 잡히지 않으므로 선택 칩은 저장되지 않아요.</p>
 
@@ -2510,14 +2510,8 @@
     if (!v) return false;
     return v === String(f.id || "").toLowerCase() || v === String(f.label || "").trim().toLowerCase();
   }
-  function matchesQuick(p, f) {
-    if (!f) return true;
-    if (!isQuickCategory(p)) return false;
-    /* 빠른 필터를 직접 고른 글(quick 배열)은 그 칩에만 매칭한다. 배열이 없는 옛 글만 제목·요약·태그 낱말로 추정 */
-    if (Array.isArray(p.quick)) {
-      for (var qi = 0; qi < p.quick.length; qi++) if (quickRefMatches(p.quick[qi], f)) return true;
-      return false;
-    }
+  /* 제목·요약·태그 낱말로 추정하는 매칭 (quick 배열이 없는 옛 글용) */
+  function quickKeywordMatches(p, f) {
     var text = qfText(p);
     if (Array.isArray(f.notKws)) {
       for (var ni = 0; ni < f.notKws.length; ni++) {
@@ -2539,6 +2533,34 @@
       } else if (text.indexOf(kw) !== -1) return true;
     }
     return false;
+  }
+  function matchesQuick(p, f) {
+    if (!f) return true;
+    if (!isQuickCategory(p)) return false;
+    /* 주제별은 한 글을 대표 주제 1개에만 넣는다. quick에 주제가 여럿 들어 있거나 옛 글이
+       여러 주제 낱말에 걸려도, quick 배열 순서(없으면 QUICK_FILTERS 순서)상 첫 주제 하나에만 매칭한다. */
+    if (f.group === "주제") {
+      if (Array.isArray(p.quick)) {
+        for (var qi = 0; qi < p.quick.length; qi++) {
+          for (var ti = 0; ti < QUICK_FILTERS.length; ti++) {
+            var tf = QUICK_FILTERS[ti];
+            if (tf.group === "주제" && quickRefMatches(p.quick[qi], tf)) return tf.id === f.id;
+          }
+        }
+        return false;
+      }
+      for (var ki = 0; ki < QUICK_FILTERS.length; ki++) {
+        var kf = QUICK_FILTERS[ki];
+        if (kf.group === "주제" && quickKeywordMatches(p, kf)) return kf.id === f.id;
+      }
+      return false;
+    }
+    /* 빠른 필터를 직접 고른 글(quick 배열)은 그 칩에만 매칭한다. 배열이 없는 옛 글만 제목·요약·태그 낱말로 추정 */
+    if (Array.isArray(p.quick)) {
+      for (var qj = 0; qj < p.quick.length; qj++) if (quickRefMatches(p.quick[qj], f)) return true;
+      return false;
+    }
+    return quickKeywordMatches(p, f);
   }
   function quickCount(f) {
     var n = 0;
@@ -2899,9 +2921,19 @@
   }
   function quickIdsFromNames(names) {
     var out = [];
+    var topicTaken = false;
     (names || []).forEach(function (n) {
       for (var i = 0; i < QUICK_FILTERS.length; i++) {
-        if (QUICK_FILTERS[i].label === n) { if (out.indexOf(QUICK_FILTERS[i].id) === -1) out.push(QUICK_FILTERS[i].id); return; }
+        if (QUICK_FILTERS[i].label === n) {
+          var f = QUICK_FILTERS[i];
+          /* 주제별은 대표 1개만 저장한다 */
+          if (f.group === "주제") {
+            if (topicTaken) return;
+            topicTaken = true;
+          }
+          if (out.indexOf(f.id) === -1) out.push(f.id);
+          return;
+        }
       }
     });
     return out;
@@ -2926,8 +2958,15 @@
   }
   function pickedQuickNames() {
     var out = [];
+    var topicTaken = false;
     document.querySelectorAll("#pickSeason .pickchip[aria-pressed='true'], #pickTopic .pickchip[aria-pressed='true']").forEach(function (b) {
-      out.push(b.getAttribute("data-pick"));
+      var n = b.getAttribute("data-pick");
+      /* 주제별은 대표 1개만 — 혹시 여러 개 눌려 있어도 첫 번째 주제만 쓴다 */
+      if (QUICK_TOPIC.indexOf(n) !== -1) {
+        if (topicTaken) return;
+        topicTaken = true;
+      }
+      out.push(n);
     });
     return out;
   }
@@ -2936,7 +2975,13 @@
   }
   function setPickedChips(names) {
     clearPickedQuick();
+    var topicTaken = false;
     (names || []).forEach(function (n) {
+      /* 주제별은 대표 1개만 — 예전 글에 주제가 여럿 저장돼 있으면 가장 앞의 1개만 선택한다 */
+      if (QUICK_TOPIC.indexOf(n) !== -1) {
+        if (topicTaken) return;
+        topicTaken = true;
+      }
       var b = document.querySelector('.pickchip[data-pick="' + String(n).replace(/"/g, '\\"') + '"]');
       if (b) b.setAttribute("aria-pressed", "true");
     });
@@ -3720,7 +3765,12 @@
   on(ui.pickTopic, "click", function (e) {
     var b = e.target.closest("button.pickchip");
     if (!b) return;
-    b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true");
+    var wasOn = b.getAttribute("aria-pressed") === "true";
+    /* 주제별은 대표 1개만 선택(라디오처럼) — 다른 주제 칩은 끄고, 이미 눌린 칩을 다시 누르면 해제되어 0개도 가능 */
+    ui.pickTopic.querySelectorAll("button.pickchip[aria-pressed='true']").forEach(function (other) {
+      if (other !== b) other.setAttribute("aria-pressed", "false");
+    });
+    b.setAttribute("aria-pressed", wasOn ? "false" : "true");
   });
   on(ui.pCat, "change", function () {
     if (editing) {

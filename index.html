@@ -1723,14 +1723,8 @@
     if (!v) return false;
     return v === String(f.id || "").toLowerCase() || v === String(f.label || "").trim().toLowerCase();
   }
-  function matchesQuick(p, f) {
-    if (!f) return true;
-    if (!isQuickCategory(p)) return false;
-    /* 빠른 필터를 직접 고른 글(quick 배열)은 그 칩에만 매칭한다. 배열이 없는 옛 글만 제목·요약·태그 낱말로 추정 */
-    if (Array.isArray(p.quick)) {
-      for (var qi = 0; qi < p.quick.length; qi++) if (quickRefMatches(p.quick[qi], f)) return true;
-      return false;
-    }
+  /* 제목·요약·태그 낱말로 추정하는 매칭 (quick 배열이 없는 옛 글용) */
+  function quickKeywordMatches(p, f) {
     var text = qfText(p);
     if (Array.isArray(f.notKws)) {
       for (var ni = 0; ni < f.notKws.length; ni++) {
@@ -1753,6 +1747,34 @@
       } else if (text.indexOf(kw) !== -1) return true;
     }
     return false;
+  }
+  function matchesQuick(p, f) {
+    if (!f) return true;
+    if (!isQuickCategory(p)) return false;
+    /* 주제별은 한 글을 대표 주제 1개에만 넣는다. quick에 주제가 여럿 들어 있거나 옛 글이
+       여러 주제 낱말에 걸려도, quick 배열 순서(없으면 QUICK_FILTERS 순서)상 첫 주제 하나에만 매칭한다. */
+    if (f.group === "주제") {
+      if (Array.isArray(p.quick)) {
+        for (var qi = 0; qi < p.quick.length; qi++) {
+          for (var ti = 0; ti < QUICK_FILTERS.length; ti++) {
+            var tf = QUICK_FILTERS[ti];
+            if (tf.group === "주제" && quickRefMatches(p.quick[qi], tf)) return tf.id === f.id;
+          }
+        }
+        return false;
+      }
+      for (var ki = 0; ki < QUICK_FILTERS.length; ki++) {
+        var kf = QUICK_FILTERS[ki];
+        if (kf.group === "주제" && quickKeywordMatches(p, kf)) return kf.id === f.id;
+      }
+      return false;
+    }
+    /* 빠른 필터를 직접 고른 글(quick 배열)은 그 칩에만 매칭한다. 배열이 없는 옛 글만 제목·요약·태그 낱말로 추정 */
+    if (Array.isArray(p.quick)) {
+      for (var qj = 0; qj < p.quick.length; qj++) if (quickRefMatches(p.quick[qj], f)) return true;
+      return false;
+    }
+    return quickKeywordMatches(p, f);
   }
   function quickCount(f) {
     var n = 0;
