@@ -443,6 +443,75 @@
   }
   .catlist li.sub button.is-active::before{background:var(--accent)}
 
+  /* ── 빠른 필터 ── */
+  .quickbar{
+    margin-top:14px;
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#FFFFFF 0%, #F8FAFF 100%);
+  }
+  .quickbar-in{display:flex; flex-direction:column; gap:8px; padding-top:11px; padding-bottom:11px}
+  .qf-group{display:flex; align-items:center; gap:10px; min-width:0}
+  .qf-label{
+    flex:0 0 auto; min-width:44px;
+    font-size:11.5px; font-weight:800; letter-spacing:.01em; color:var(--ink-4);
+  }
+  .qf-chips{display:flex; flex:1; flex-wrap:wrap; gap:6px; min-width:0}
+  .qf-chip{
+    display:inline-flex; align-items:center; gap:5px;
+    height:31px; padding:0 12px;
+    border:1px solid var(--line); border-radius:999px;
+    background:#fff; color:var(--ink-2);
+    font-size:12.5px; font-weight:600; letter-spacing:-0.02em; line-height:1;
+    white-space:nowrap; cursor:pointer;
+    transition:background .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease, transform .12s ease;
+  }
+  .qf-chip:hover{border-color:var(--accent-line); background:var(--accent-soft); color:var(--accent)}
+  .qf-chip:active{transform:scale(.97)}
+  .qf-chip:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .qf-chip .n{font-size:10.5px; font-weight:700; color:var(--ink-4); font-variant-numeric:tabular-nums}
+  .qf-chip[aria-pressed="true"]{
+    background:var(--accent); border-color:var(--accent); color:#fff;
+    box-shadow:0 4px 12px rgba(79,70,229,.26);
+  }
+  .qf-chip[aria-pressed="true"] .n{color:rgba(255,255,255,.82)}
+  .qf-chip[aria-pressed="true"]:hover{background:#4338CA; border-color:#4338CA; color:#fff}
+
+  /* ── 사이드바 인기 자료 ── */
+  .side-head .tot.pop{color:#BE123C; background:#FFF1F2}
+  .poplist{list-style:none; margin:0; padding:0; display:grid; gap:1px}
+  .poplist li{display:block}
+  .poplist button{
+    width:100%; display:flex; align-items:flex-start; gap:9px;
+    padding:8px 7px; border:0; border-radius:9px; background:none; cursor:pointer;
+    text-align:left; color:var(--ink);
+    transition:background .14s ease;
+  }
+  .poplist button:hover{background:var(--bg-soft)}
+  .poplist button:focus-visible{outline:2px solid var(--accent); outline-offset:1px}
+  .poplist .rk{
+    flex:0 0 auto; width:20px; height:20px; margin-top:1px;
+    display:grid; place-items:center; border-radius:6px;
+    background:var(--bg-mute); color:var(--ink-3);
+    font-size:11px; font-weight:800; line-height:1; font-variant-numeric:tabular-nums;
+  }
+  .poplist li:nth-child(1) .rk{background:#FEF3C7; color:#B45309}
+  .poplist li:nth-child(2) .rk{background:#F1F5F9; color:#475569}
+  .poplist li:nth-child(3) .rk{background:#FFE4E6; color:#BE123C}
+  .poplist .ptxt{flex:1; min-width:0; display:block}
+  .poplist .pt{
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+    font-size:12.8px; font-weight:600; line-height:1.45; letter-spacing:-0.025em;
+    color:var(--ink-2); word-break:keep-all; transition:color .14s ease;
+  }
+  .poplist button:hover .pt{color:var(--accent)}
+  .poplist .pm{
+    display:block; margin-top:2px;
+    font-size:11px; font-weight:500; color:var(--ink-4); letter-spacing:-0.005em;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .poplist .pm .hl{color:#E11D48; font-weight:700; font-variant-numeric:tabular-nums}
+
 
   /* ── 푸터 ── */
   footer{
@@ -736,6 +805,13 @@
     .post-actions{gap:8px; margin-top:20px; padding-top:18px}
     .likebtn, .sharebtn{height:40px; padding:0 14px 0 12px; font-size:13px}
     .toast{bottom:20px; font-size:13px; padding:11px 18px}
+    .quickbar{margin-top:10px}
+    .quickbar-in{gap:7px; padding-top:9px; padding-bottom:9px}
+    .qf-group{align-items:flex-start; gap:8px}
+    .qf-label{padding-top:7px; min-width:36px; font-size:11px}
+    .qf-chips{flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; padding-bottom:2px}
+    .qf-chips::-webkit-scrollbar{display:none}
+    .qf-chip{flex:0 0 auto; height:30px; padding:0 11px; font-size:12px}
     footer{padding-bottom:40px}
   }
   @media (prefers-reduced-motion:reduce){
@@ -778,6 +854,19 @@
     </div>
   </div>
 </header>
+
+<section class="quickbar" id="quickbar" aria-label="빠른 필터" hidden>
+  <div class="wrap quickbar-in">
+    <div class="qf-group">
+      <span class="qf-label">시기별</span>
+      <div class="qf-chips" id="qfSeason" role="group" aria-label="시기별 빠른 필터"></div>
+    </div>
+    <div class="qf-group">
+      <span class="qf-label">주제별</span>
+      <div class="qf-chips" id="qfTopic" role="group" aria-label="주제별 빠른 필터"></div>
+    </div>
+  </div>
+</section>
 
 <div class="wrap">
 
@@ -872,6 +961,13 @@
         </div>
         <ul class="catlist" id="sideList"></ul>
       </section>
+      <section class="side-card" id="popularCard" hidden>
+        <div class="side-head">
+          <h2>🔥 인기 자료</h2>
+          <span class="tot pop">TOP 5</span>
+        </div>
+        <ol class="poplist" id="popList"></ol>
+      </section>
     </aside>
   </div>
 
@@ -956,11 +1052,32 @@
   var posts = [];
   var activeCat = "전체";
   var query = "";
+  var activeQuick = null;
+
+  /* 빠른 필터: 제목·요약·태그에서 키워드 일치 (#키워드는 태그 일치, ai는 영문 낱말 단위) */
+  var QUICK_FILTERS = [
+    { id: "newterm", group: "시기", label: "3월 새학기", kws: ["새학기", "신학기", "학기초", "3월"] },
+    { id: "spring", group: "시기", label: "봄·자연", kws: ["봄과 친해지기", "봄놀이", "봄미술", "봄수업", "봄활동", "나비", "나뭇잎", "식물", "꽃", "숲"] },
+    { id: "earth", group: "시기", label: "지구의 날", kws: ["지구의 날", "지구 보호", "분리배출", "음식물쓰레기", "멸종위기", "환경교육", "환경 도전"] },
+    { id: "xmas", group: "시기", label: "크리스마스", kws: ["크리스마스", "산타"] },
+    { id: "winter", group: "시기", label: "겨울", kws: ["겨울", "눈아이", "눈사람"] },
+    { id: "deco", group: "주제", label: "환경구성", kws: ["환경구성", "환경 구성", "라벨링", "가랜드", "이름표", "생일판", "안내판", "하루 일과"] },
+    { id: "emotion", group: "주제", label: "감정놀이", kws: ["감정", "사회정서"] },
+    { id: "talk", group: "주제", label: "이야기나누기", kws: ["이야기나누기"] },
+    { id: "art", group: "주제", label: "미술", kws: ["미술"] },
+    { id: "korea", group: "주제", label: "우리나라", kws: ["우리나라", "전통", "김치", "떡"] },
+    { id: "edutech", group: "주제", label: "에듀테크·AI", kws: ["에듀테크", "디지털", "ai", "캔바", "코딩", "패들렛", "감마", "북크리에이터"] },
+    { id: "story", group: "주제", label: "동화·동요", kws: ["동화", "그림책", "[동요]", "#동요"] },
+    { id: "health", group: "주제", label: "안전·건강", kws: ["안전", "영양", "식중독", "손씻기", "양치", "미세먼지", "대기오염", "건강"] },
+    { id: "admin", group: "주제", label: "업무서식", kws: ["업무자료", "학사일정", "계획서", "가정통신문", "동의서", "공문서", "매뉴얼", "유치원규칙"] },
+    { id: "shop", group: "주제", label: "제품추천", kws: ["제품추천", "제품 추천"] }
+  ];
 
   var el = {};
   ["bannerTitle","bannerSubtitle","mCount","mUpdated","mFiles","catnav","homeView","latestSec","latestGrid","latestCount",
    "catSections","resultView","resultTitle","resultCount","resultGrid","resultBack","emptyAll","noResult",
    "sideList","sideTotal",
+   "quickbar","qfSeason","qfTopic","popularCard","popList",
    "q","q2","mSearchBtn","mSearch","searchForm",
    "modal","mCat","mDate","mTitle","mCover","mCoverImg","mBody","mPreviews","mLinks","mAttach","mFileList","mTags","mClose","main",
    "mVisits","mVisitChip","mLike","mLikeCount","mShare","shareSiteBtn","toast"
@@ -1127,6 +1244,7 @@
       likeCache[id] = v;
       saveLikeCache();
       paintCardLikes(id);
+      renderPopular();
       if (token === likeLoadToken && currentPostId === id && el.mLikeCount) el.mLikeCount.textContent = fmtNum(v);
     }).catch(function () {
       if (token === likeLoadToken && currentPostId === id && el.mLikeCount) {
@@ -1147,6 +1265,7 @@
       likeCache[id] = v;
       saveLikeCache();
       paintCardLikes(id);
+      renderPopular();
       if (currentPostId === id) {
         paintModalLike(id);
         if (el.mLike) {
@@ -1184,6 +1303,7 @@
         likeCache[id] = v;
         saveLikeCache();
         paintCardLikes(id);
+        renderPopular();
       }).catch(function (err) {
         if (/429/.test(String(err && err.message)) && (likeAttempts[id] || 0) < 2) {
           likeAttempts[id] = (likeAttempts[id] || 0) + 1;
@@ -1526,21 +1646,121 @@
     groups.forEach(function (g, i) { bindCards(grids[i], g.shown); });
   }
 
+  /* ── 빠른 필터 ── */
+  function qfById(id) {
+    for (var i = 0; i < QUICK_FILTERS.length; i++) if (QUICK_FILTERS[i].id === id) return QUICK_FILTERS[i];
+    return null;
+  }
+  function qfText(p) {
+    return [p.title || "", p.excerpt || "", (p.tags || []).join(" ")].join(" ").toLowerCase();
+  }
+  function matchesQuick(p, f) {
+    if (!f) return true;
+    var text = qfText(p);
+    var tags = (p.tags || []).map(function (t) { return String(t || "").toLowerCase(); });
+    for (var i = 0; i < f.kws.length; i++) {
+      var kw = f.kws[i];
+      if (kw.charAt(0) === "#") {
+        var want = kw.slice(1);
+        var hit = tags.some(function (t) { return t === want || t.split(/\s+/).indexOf(want) !== -1; });
+        if (hit) return true;
+      } else if (kw === "ai") {
+        if (/(^|[^a-z0-9])ai([^a-z0-9]|$)/.test(text)) return true;
+      } else if (text.indexOf(kw) !== -1) return true;
+    }
+    return false;
+  }
+  function quickCount(f) {
+    var n = 0;
+    for (var i = 0; i < posts.length; i++) if (matchesQuick(posts[i], f)) n++;
+    return n;
+  }
+  function renderQuickBar() {
+    if (!el.quickbar || !el.qfSeason || !el.qfTopic) return;
+    var season = "", topic = "";
+    QUICK_FILTERS.forEach(function (f) {
+      var n = quickCount(f);
+      if (!n) return; /* 글이 하나도 없는 필터 버튼은 숨긴다 */
+      var b = '<button class="qf-chip" type="button" data-qf="' + f.id + '" aria-pressed="' + (activeQuick === f.id ? "true" : "false") + '">' +
+        esc(f.label) + '<span class="n">' + n + "</span></button>";
+      if (f.group === "시기") season += b; else topic += b;
+    });
+    el.qfSeason.innerHTML = season;
+    el.qfTopic.innerHTML = topic;
+    el.quickbar.hidden = !(season || topic);
+  }
+
+  /* ── 사이드바 인기 자료 TOP 5 ──
+     좋아요 수(캐시·방금 누른 값)를 1순위로, 아직 좋아요가 없으면
+     미리보기·첨부가 있는 대표 자료(repScore) 순으로 자연스럽게 채운다.
+     좋아요 조회는 캐시에 없는 5개만 기존 천천히 불러오는 큐(초당 ~2회)로 맡긴다. */
+  var POPULAR_LIMIT = 5;
+  var popularShown = [];
+  var popularTried = {};
+  function repScore(p) {
+    var files = filesOf(p).length;
+    var prevs = Array.isArray(p.previews) ? p.previews.length : (str(p.preview) ? 1 : 0);
+    var s = Math.min(prevs, 4) * 3 + Math.min(files, 5) * 2;
+    var cat = catOf(p);
+    if (cat === "수업 자료" || cat === "놀이 아이디어") s += 1;
+    var y = String(p.date || "").slice(0, 4);
+    if (y >= "2026") s += 2; else if (y >= "2025") s += 1;
+    return s;
+  }
+  function popularItems() {
+    var list = posts.map(function (p) {
+      var id = postId(p);
+      return { p: p, id: id, likes: likeCache[id] != null ? likeCache[id] : 0, rep: repScore(p) };
+    });
+    list.sort(function (a, b) {
+      if (b.likes !== a.likes) return b.likes - a.likes;
+      if (b.rep !== a.rep) return b.rep - a.rep;
+      var da = String(a.p.date || ""), db = String(b.p.date || "");
+      return da < db ? 1 : da > db ? -1 : 0;
+    });
+    return list.slice(0, POPULAR_LIMIT);
+  }
+  function renderPopular() {
+    if (!el.popList || !el.popularCard) return;
+    var items = popularItems();
+    popularShown = items;
+    el.popularCard.hidden = items.length === 0;
+    el.popList.innerHTML = items.map(function (it, i) {
+      var known = likeCache[it.id] != null;
+      var meta = (known && it.likes > 0)
+        ? '<span class="hl">♥ ' + fmtNum(it.likes) + "</span>"
+        : esc(catOf(it.p));
+      return '<li><button type="button" data-pop="' + i + '" title="' + esc(it.p.title || "") + '">' +
+        '<span class="rk">' + (i + 1) + "</span>" +
+        '<span class="ptxt"><span class="pt">' + esc(it.p.title || "제목 없음") + "</span>" +
+        '<span class="pm">' + meta + "</span></span></button></li>";
+    }).join("");
+    items.forEach(function (it) {
+      if (likeCache[it.id] != null || popularTried[it.id]) return;
+      popularTried[it.id] = true;
+      enqueueLike(it.id);
+    });
+  }
+
   function renderResult() {
+    var qf = activeQuick ? qfById(activeQuick) : null;
     var matches = sorted().filter(function (p) {
       if (activeCat !== "전체" && catOf(p) !== activeCat) return false;
+      if (qf && !matchesQuick(p, qf)) return false;
       if (!query) return true;
       var hay = [p.title, p.excerpt, p.summary, p.body, (p.tags || []).join(" ")].join(" ").toLowerCase();
       return hay.indexOf(query) !== -1;
     });
 
     var title;
-    if (query && activeCat !== "전체") title = "‘" + activeCat + "’ 안에서 ‘" + query + "’";
+    if (query && qf) title = "‘" + qf.label + "’ 안에서 ‘" + query + "’";
+    else if (query && activeCat !== "전체") title = "‘" + activeCat + "’ 안에서 ‘" + query + "’";
     else if (query) title = "‘" + query + "’ 검색 결과";
+    else if (qf) title = "‘" + qf.label + "’ 자료 모음";
     else title = activeCat === "전체" ? "전체 자료" : activeCat;
     el.resultTitle.textContent = title;
     el.resultCount.textContent = matches.length + "개";
-    el.resultBack.hidden = activeCat === "전체";
+    el.resultBack.hidden = !(query || qf || activeCat !== "전체");
     el.resultGrid.innerHTML = matches.map(cardHTML).join("");
     bindCards(el.resultGrid, matches);
     return matches.length;
@@ -1550,9 +1770,11 @@
     renderCatNav();
     renderSidebar();
     renderStats();
+    renderQuickBar();
+    renderPopular();
 
     var hasPosts = posts.length > 0;
-    var filtered = !!query || activeCat !== "전체";
+    var filtered = !!query || activeCat !== "전체" || !!activeQuick;
 
     el.emptyAll.hidden = hasPosts;
     el.noResult.hidden = true;
@@ -1662,10 +1884,41 @@
   function setCategory(cat, noScroll) {
     var list = ["전체"].concat(categoryList());
     if (list.indexOf(cat) === -1) return;
+    activeQuick = null;
     activeCat = cat;
     render();
     if (!noScroll) scrollToMain();
   }
+
+  function clearFilters() {
+    activeQuick = null;
+    activeCat = "전체";
+    query = "";
+    if (el.q) el.q.value = "";
+    if (el.q2) el.q2.value = "";
+    render();
+  }
+
+  on(el.quickbar, "click", function (e) {
+    var btn = e.target.closest("button[data-qf]");
+    if (!btn) return;
+    var id = btn.dataset.qf;
+    if (activeQuick === id) { clearFilters(); return; } /* 다시 누르면 홈으로 */
+    activeQuick = id;
+    activeCat = "전체";
+    query = "";
+    if (el.q) el.q.value = "";
+    if (el.q2) el.q2.value = "";
+    render();
+    scrollToMain();
+  });
+
+  on(el.popList, "click", function (e) {
+    var btn = e.target.closest("button[data-pop]");
+    if (!btn) return;
+    var it = popularShown[Number(btn.dataset.pop)];
+    if (it) openPost(it.p);
+  });
 
   on(el.catnav, "click", function (e) {
     var btn = e.target.closest("button[data-cat]");
@@ -1686,8 +1939,7 @@
   });
 
   on(el.resultBack, "click", function () {
-    if (query) { setQuery(""); }
-    else setCategory("전체");
+    clearFilters();
   });
 
   function setQuery(v) {
