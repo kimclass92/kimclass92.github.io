@@ -1016,7 +1016,8 @@
       "영양소교육",
       "유아영양소",
       "식품첨가물",
-      "자연식품"
+      "자연식품",
+      "기본생활습관"
     ],
     "files": [
       {
@@ -1029,6 +1030,9 @@
       "files/blog-previews/223385891599-1.webp",
       "files/blog-previews/223385891599-2.webp",
       "files/blog-previews/223385891599-3.webp"
+    ],
+    "quick": [
+      "habits"
     ]
   },
   {
