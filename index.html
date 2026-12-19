@@ -601,6 +601,16 @@
     word-break:break-all;
   }
   .body-text p a.body-link:hover{color:#3730A3}
+  .body-text strong{font-weight:700; color:var(--ink)}
+  /* 본문 중간 이미지: ![alt](url) 한 줄을 그 자리에 실제 이미지로 (둥근 모서리 · 클릭 시 원본 보기) */
+  .body-text figure.body-img{margin:16px 0; padding:0}
+  .body-text figure.body-img a{
+    display:block; border:1px solid var(--line); border-radius:12px; overflow:hidden;
+    background:var(--bg-soft); cursor:zoom-in;
+    transition:border-color .16s ease, box-shadow .16s ease;
+  }
+  .body-text figure.body-img a:hover{border-color:var(--line-strong); box-shadow:var(--shadow-2)}
+  .body-text figure.body-img img{display:block; width:100%; height:auto}
   /* ── 바로가기 버튼 ── */
   /* ── 자료 미리보기 갤러리 ── */
   .previews{margin-top:26px; padding-top:20px; border-top:1px solid var(--line)}
@@ -1503,6 +1513,49 @@
     });
   }
 
+  /* 본문 속 **굵게** · [링크](주소) · ![사진](경로) 지원 (이미 esc() 처리된 글에 적용) */
+  var MD_IMG_RE = /^\s*!\[([^\]]*)\]\(\s*([^\s)]+)\s*\)\s*$/;
+  var MD_LINK_RE = /\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g;
+  function inlineFormat(escaped) {
+    var marks = [];
+    var s = String(escaped).replace(MD_LINK_RE, function (m, label, url) {
+      marks.push('<a class="body-link" href="' + url + '" target="_blank" rel="noopener noreferrer">' + label + "</a>");
+      return "\u0000" + (marks.length - 1) + "\u0000";
+    });
+    s = linkifyChunk(s);
+    s = s.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+    s = s.replace(/\u0000(\d+)\u0000/g, function (_, i) { return marks[Number(i)] || ""; });
+    return s;
+  }
+  function urlAttr(u) {
+    try { return encodeURI(String(u)).replace(/%25([0-9A-Fa-f]{2})/g, "%$1"); } catch (e) { return String(u); }
+  }
+  function bodyImageHTML(alt, url) {
+    var src = esc(urlAttr(url));
+    return '<figure class="body-img"><a href="' + src + '" target="_blank" rel="noopener noreferrer" title="원본 보기">' +
+      '<img src="' + src + '" alt="' + esc(alt) + '" loading="lazy" decoding="async"></a></figure>';
+  }
+  /* 본문 렌더: 빈 줄로 문단을 나누고, ![alt](경로) 줄은 그 자리에 실제 이미지로 그린다 */
+  function renderBodyHTML(body) {
+    var out = [];
+    String(body || "").trim().split(/\n{2,}/).forEach(function (chunk) {
+      var lines = chunk.replace(/^\n+|\n+$/g, "").split("\n");
+      var buf = [];
+      function flush() {
+        if (!buf.length) return;
+        out.push("<p>" + inlineFormat(esc(buf.join("\n"))) + "</p>");
+        buf = [];
+      }
+      lines.forEach(function (ln) {
+        var m = ln.match(MD_IMG_RE);
+        if (m) { flush(); out.push(bodyImageHTML(m[1].trim(), m[2].trim())); }
+        else buf.push(ln);
+      });
+      flush();
+    });
+    return out.join("");
+  }
+
   function thumbOf(p) {
     var t = str(p.thumbnail) || str(p.cover) || str(p.image);
     if (t) return { src: t };
@@ -1836,9 +1889,7 @@
 
     var body = String(p.body || p.excerpt || "").trim();
     el.mBody.innerHTML = body
-      ? body.split(/\n{2,}/).map(function (chunk) {
-          return "<p>" + linkifyChunk(esc(chunk.replace(/^\n+|\n+$/g, ""))) + "</p>";
-        }).join("")
+      ? renderBodyHTML(body)
       : '<p style="color:#94A3B8">아직 본문이 없습니다.</p>';
 
     var previews = Array.isArray(p.previews) ? p.previews : (str(p.preview) ? [p.preview] : []);

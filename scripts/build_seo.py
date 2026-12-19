@@ -39,6 +39,9 @@ SEO_CSS = POSTS_DIR / "seo.css"
 URL_RE = re.compile(r'https?://[^\s<>"\']+')
 PID_RE = re.compile(r"^[A-Za-z0-9_.-]{3,64}$")
 TAG_MARKER_RE = re.compile(r"[■◆●▶▷◦•]")
+# 본문 중간 이미지: ![alt](경로 또는 주소) 한 줄 전체
+IMG_LINE_RE = re.compile(r'^\s*!\[([^\]]*)\]\(\s*([^\s)]+)\s*\)\s*$')
+MD_LINK_RE = re.compile(r'\[([^\]\n]+)\]\((https?://[^\s)]+)\)')
 
 
 # ──────────────────────────────────────────────────────────────
@@ -125,7 +128,9 @@ def fmt_size(n):
 
 
 def clean_plain(s):
-    s = URL_RE.sub(" ", str(s or ""))
+    s = re.sub(r'!\[[^\]]*\]\([^)]*\)', ' ', str(s or ""))
+    s = re.sub(r'\[([^\]\n]+)\]\([^)]*\)', r'\1', s)
+    s = URL_RE.sub(" ", s)
     s = s.replace("\u00a0", " ").replace("\u3000", " ")
     s = TAG_MARKER_RE.sub(" ", s)
     s = re.sub(r"\s+", " ", s)
@@ -264,21 +269,41 @@ def _trim_url(u):
 
 
 def inline_html(text):
-    """HTML 이스케이프 + 본문 속 http(s) 주소를 클릭 가능한 링크로."""
+    """HTML 이스케이프 + [링크](주소) · **굵게** · 본문 속 http(s) 주소를 클릭 가능한 링크로."""
     text = str(text or "")
+    marks = []
+
+    def _md_link(m):
+        label, url = m.group(1), m.group(2)
+        marks.append('<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>' % (esc(url), esc(label)))
+        return "\x00%d\x00" % (len(marks) - 1)
+
+    s = MD_LINK_RE.sub(_md_link, text)
     out, pos = [], 0
-    for m in URL_RE.finditer(text):
+    for m in URL_RE.finditer(s):
         start, end = m.span()
         if start < pos:
             continue
-        out.append(esc(text[pos:start]))
+        out.append(esc(s[pos:start]))
         url, tail = _trim_url(m.group(0))
         if url:
             out.append('<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>' % (esc(url), esc(url)))
         out.append(esc(tail))
         pos = end
-    out.append(esc(text[pos:]))
-    return "".join(out)
+    out.append(esc(s[pos:]))
+    html_out = "".join(out)
+    html_out = re.sub(r"\*\*([^*\n]+)\*\*", r"<strong>\1</strong>", html_out)
+    html_out = re.sub(r"\x00(\d+)\x00", lambda m: marks[int(m.group(1))], html_out)
+    return html_out
+
+
+def image_figure(alt, url):
+    """본문 중간 이미지 — 둥근 모서리, 클릭하면 원본 보기."""
+    u = str(url or "").strip()
+    if not re.match(r"^https?://", u, re.I):
+        u = site_path(u)
+    return ('<figure class="body-img"><a href="%s" target="_blank" rel="noopener noreferrer" title="원본 보기">'
+            '<img src="%s" alt="%s" loading="lazy"></a></figure>') % (esc(u), esc(u), esc(alt))
 
 
 def render_body(body):
@@ -293,12 +318,24 @@ def render_body(body):
         lines = [ln.strip() for ln in ch.split("\n") if ln.strip()]
         if not lines:
             continue
-        rest = lines
         if len(lines) > 1 and re.match(r"^[①②③④⑤⑥⑦⑧⑨⑩]\s*\S", lines[0]) and len(lines[0]) <= 44:
             parts.append("<h3>%s</h3>" % inline_html(lines[0]))
-            rest = lines[1:]
-        if rest:
-            parts.append("<p>%s</p>" % "<br>\n".join(inline_html(ln) for ln in rest))
+            lines = lines[1:]
+        buf = []
+
+        def _flush():
+            if buf:
+                parts.append("<p>%s</p>" % "<br>\n".join(inline_html(ln) for ln in buf))
+                buf.clear()
+
+        for ln in lines:
+            m = IMG_LINE_RE.match(ln)
+            if m:
+                _flush()
+                parts.append(image_figure(m.group(1).strip(), m.group(2).strip()))
+            else:
+                buf.append(ln)
+        _flush()
     return "\n".join(parts)
 
 
@@ -459,7 +496,11 @@ img.cover{display:block;width:100%;height:auto;max-height:520px;object-fit:cover
 .content h2{margin:30px 0 10px;font-size:20px;line-height:1.4;color:var(--ink);font-weight:800;letter-spacing:-0.025em;padding-left:12px;border-left:4px solid var(--accent);word-break:keep-all}
 .content h3{margin:20px 0 6px;font-size:16.5px;color:var(--accent-2);font-weight:800}
 .content p{margin:0 0 16px;word-break:keep-all;overflow-wrap:anywhere}
+.content strong{font-weight:700;color:var(--ink)}
 .content a{color:var(--accent);text-decoration:underline;text-underline-offset:3px;word-break:break-all}
+.content figure.body-img{margin:22px 0;padding:0}
+.content figure.body-img a{display:block;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;cursor:zoom-in}
+.content figure.body-img img{display:block;width:100%;height:auto}
 section{margin-top:34px;padding-top:24px;border-top:1px solid var(--line)}
 section h2{margin:0 0 14px;font-size:18px;font-weight:800;letter-spacing:-0.02em;display:flex;align-items:center;gap:8px}
 section h2::before{content:"";width:8px;height:8px;border-radius:999px;background:var(--accent)}
