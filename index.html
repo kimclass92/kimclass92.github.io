@@ -1077,6 +1077,8 @@
     { id: "t-me", group: "주제", label: "나와 가족", kws: ["나 소개", "나와 친구", "내 얼굴", "내 이름", "가족", "구름빵", "영양", "식판", "우리 몸"] },
     { id: "t-emotion", group: "주제", label: "감정/마음", kws: ["감정", "마음", "걱정", "사회정서", "sel"] },
     { id: "t-nature", group: "주제", label: "동식물", kws: ["동식물", "곤충", "나비", "나뭇잎", "멸종"] },
+    /* 환경: '환경구성'(교실 꾸미기) 글은 환경 주제가 아니므로 notKws로 뺀다 */
+    { id: "t-env", group: "주제", label: "환경", kws: ["환경", "재활용", "분리수거", "쓰레기", "지구", "탄소", "업사이클"], notKws: ["환경구성", "환경 구성"] },
     { id: "t-town", group: "주제", label: "우리동네", kws: ["우리 동네", "우리동네", "장보기", "가게"] },
     { id: "t-transport", group: "주제", label: "교통기관", kws: ["교통기관", "교통수단"] },
     { id: "t-unknown", group: "주제", label: "탐험(공룡·우주)", kws: ["스텔라리움", "별자리", "천체", "우주와 지구", "공룡", "지구"] },
@@ -1716,10 +1718,26 @@
     var c = catOf(p);
     return c === "수업 자료" || c === "놀이 아이디어";
   }
+  function quickRefMatches(q, f) {
+    var v = String(q == null ? "" : q).trim().toLowerCase();
+    if (!v) return false;
+    return v === String(f.id || "").toLowerCase() || v === String(f.label || "").trim().toLowerCase();
+  }
   function matchesQuick(p, f) {
     if (!f) return true;
     if (!isQuickCategory(p)) return false;
+    /* 빠른 필터를 직접 고른 글(quick 배열)은 그 칩에만 매칭한다. 배열이 없는 옛 글만 제목·요약·태그 낱말로 추정 */
+    if (Array.isArray(p.quick)) {
+      for (var qi = 0; qi < p.quick.length; qi++) if (quickRefMatches(p.quick[qi], f)) return true;
+      return false;
+    }
     var text = qfText(p);
+    if (Array.isArray(f.notKws)) {
+      for (var ni = 0; ni < f.notKws.length; ni++) {
+        var nk = String(f.notKws[ni] || "").toLowerCase();
+        if (nk) text = text.split(nk).join(" ");
+      }
+    }
     var tags = (p.tags || []).map(function (t) { return String(t || "").trim().toLowerCase(); });
     /* 관리자 글쓰기에서 시기별·주제별 칩으로 고른 이름이 태그에 그대로 있으면 무조건 매칭 */
     var label = String(f.label || "").trim().toLowerCase();

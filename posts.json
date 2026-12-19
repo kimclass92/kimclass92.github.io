@@ -559,6 +559,9 @@
       "files/blog-previews/223320386841-1.webp",
       "files/blog-previews/223320386841-2.webp",
       "files/blog-previews/223320386841-3.webp"
+    ],
+    "quick": [
+      "t-transport"
     ]
   },
   {
@@ -1079,6 +1082,9 @@
       "files/blog-previews/223517459312-1.webp",
       "files/blog-previews/223517459312-2.webp",
       "files/blog-previews/223517459312-3.webp"
+    ],
+    "quick": [
+      "t-korea"
     ]
   },
   {
@@ -1295,6 +1301,9 @@
       "files/blog-previews/223544122074-1.webp",
       "files/blog-previews/223544122074-2.webp",
       "files/blog-previews/223544122074-3.webp"
+    ],
+    "quick": [
+      "envday"
     ]
   },
   {
@@ -1313,7 +1322,10 @@
       "우리나라 음식",
       "환경 계기교육"
     ],
-    "files": []
+    "files": [],
+    "quick": [
+      "t-korea"
+    ]
   },
   {
     "title": "신학기 환경 구성 가랜드 5분 만에 제작하기",
@@ -1631,6 +1643,9 @@
       "files/blog-previews/223780830893-1.webp",
       "files/blog-previews/223780830893-2.webp",
       "files/blog-previews/223780830893-3.webp"
+    ],
+    "quick": [
+      "newterm"
     ]
   },
   {
@@ -2373,6 +2388,9 @@
       "files/blog-previews/224237437337-1.webp",
       "files/blog-previews/224237437337-2.webp",
       "files/blog-previews/224237437337-3.webp"
+    ],
+    "quick": [
+      "t-me"
     ]
   },
   {
@@ -2467,6 +2485,9 @@
     "previews": [
       "files/blog-previews/224249837730-1.webp",
       "files/blog-previews/224249837730-2.webp"
+    ],
+    "quick": [
+      "t-emotion"
     ]
   },
   {

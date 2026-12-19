@@ -1645,6 +1645,8 @@
     { id: "t-me", group: "주제", label: "나와 가족", kws: ["나 소개", "나와 친구", "내 얼굴", "내 이름", "가족", "구름빵", "영양", "식판", "우리 몸"] },
     { id: "t-emotion", group: "주제", label: "감정/마음", kws: ["감정", "마음", "걱정", "사회정서", "sel"] },
     { id: "t-nature", group: "주제", label: "동식물", kws: ["동식물", "곤충", "나비", "나뭇잎", "멸종"] },
+    /* 환경: '환경구성'(교실 꾸미기) 글은 환경 주제가 아니므로 notKws로 뺀다 */
+    { id: "t-env", group: "주제", label: "환경", kws: ["환경", "재활용", "분리수거", "쓰레기", "지구", "탄소", "업사이클"], notKws: ["환경구성", "환경 구성"] },
     { id: "t-town", group: "주제", label: "우리동네", kws: ["우리 동네", "우리동네", "장보기", "가게"] },
     { id: "t-transport", group: "주제", label: "교통기관", kws: ["교통기관", "교통수단"] },
     { id: "t-unknown", group: "주제", label: "탐험(공룡·우주)", kws: ["스텔라리움", "별자리", "천체", "우주와 지구", "공룡", "지구"] },
@@ -1657,7 +1659,7 @@
 
   /* 에디터 선택 칩 이름 (index.html 빠른 필터 이름과 동일) */
   var QUICK_SEASON = ["새학기", "기본생활습관", "안전", "수료·졸업", "환경의날", "국경일", "크리스마스", "짜투리시간"];
-  var QUICK_TOPIC = ["유치원과 친구", "나와 가족", "감정/마음", "동식물", "우리동네", "교통기관", "탐험(공룡·우주)", "우리나라", "세계여러나라", "숫자", "한글", "사계절"];
+  var QUICK_TOPIC = ["유치원과 친구", "나와 가족", "감정/마음", "동식물", "환경", "우리동네", "교통기관", "탐험(공룡·우주)", "우리나라", "세계여러나라", "숫자", "한글", "사계절"];
 
   var ICON_CLIP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5 12.3 19.2a5 5 0 0 1-7.1-7.1l8-8a3.3 3.3 0 0 1 4.7 4.7l-8 8a1.7 1.7 0 0 1-2.4-2.4l7.4-7.4"></path></svg>';
   var ICON_DOWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"></path><path d="m7 11 5 5 5-5"></path><path d="M5 20h14"></path></svg>';
@@ -2503,10 +2505,26 @@
     var c = catOf(p);
     return c === "수업 자료" || c === "놀이 아이디어";
   }
+  function quickRefMatches(q, f) {
+    var v = String(q == null ? "" : q).trim().toLowerCase();
+    if (!v) return false;
+    return v === String(f.id || "").toLowerCase() || v === String(f.label || "").trim().toLowerCase();
+  }
   function matchesQuick(p, f) {
     if (!f) return true;
     if (!isQuickCategory(p)) return false;
+    /* 빠른 필터를 직접 고른 글(quick 배열)은 그 칩에만 매칭한다. 배열이 없는 옛 글만 제목·요약·태그 낱말로 추정 */
+    if (Array.isArray(p.quick)) {
+      for (var qi = 0; qi < p.quick.length; qi++) if (quickRefMatches(p.quick[qi], f)) return true;
+      return false;
+    }
     var text = qfText(p);
+    if (Array.isArray(f.notKws)) {
+      for (var ni = 0; ni < f.notKws.length; ni++) {
+        var nk = String(f.notKws[ni] || "").toLowerCase();
+        if (nk) text = text.split(nk).join(" ");
+      }
+    }
     var tags = (p.tags || []).map(function (t) { return String(t || "").trim().toLowerCase(); });
     var label = String(f.label || "").trim().toLowerCase();
     if (label && tags.indexOf(label) !== -1) return true;
@@ -2787,7 +2805,16 @@
     var origTags = Array.isArray(orig.tags) ? orig.tags.map(String) : [];
     clearPickedQuick();
     if (pick) {
-      var q = origTags.filter(isQuickName);
+      var q = [];
+      if (Array.isArray(orig.quick)) {
+        orig.quick.forEach(function (ref) {
+          var nm = quickNameFromRef(ref);
+          if (nm && q.indexOf(nm) === -1) q.push(nm);
+        });
+      } else {
+        /* 옛 글(quick 없음): 지금 빠른 필터에 보이는 칩을 그대로 선택해 둔다 */
+        QUICK_FILTERS.forEach(function (f) { if (matchesQuick(orig, f) && q.indexOf(f.label) === -1) q.push(f.label); });
+      }
       var rest = origTags.filter(function (t) { return !isQuickName(t); });
       ui.pTags.value = rest.join(", ");
       setPickedChips(q);
@@ -2862,6 +2889,23 @@
      시기별·주제별 선택 칩
      ══════════════════════════════════════════════ */
   function isQuickName(n) { return QUICK_SEASON.indexOf(n) !== -1 || QUICK_TOPIC.indexOf(n) !== -1; }
+  function quickNameFromRef(ref) {
+    var v = String(ref == null ? "" : ref).trim();
+    if (!v) return "";
+    for (var i = 0; i < QUICK_FILTERS.length; i++) {
+      if (QUICK_FILTERS[i].id === v || QUICK_FILTERS[i].label === v) return QUICK_FILTERS[i].label;
+    }
+    return isQuickName(v) ? v : "";
+  }
+  function quickIdsFromNames(names) {
+    var out = [];
+    (names || []).forEach(function (n) {
+      for (var i = 0; i < QUICK_FILTERS.length; i++) {
+        if (QUICK_FILTERS[i].label === n) { if (out.indexOf(QUICK_FILTERS[i].id) === -1) out.push(QUICK_FILTERS[i].id); return; }
+      }
+    });
+    return out;
+  }
   function isPickCategory(name) {
     var raw = String(name || "").trim();
     raw = CATEGORY_ALIASES[raw] || raw;
@@ -3272,6 +3316,7 @@
     var body = ui.pBody.value.trim();
     var excerpt = ui.pExcerpt.value.trim() || autoExcerpt(body);
     var quickNames = isPickCategory(category) ? pickedQuickNames() : [];
+    var quickIds = quickIdsFromNames(quickNames);
     var tags = mergePickedTags(parseTags(ui.pTags.value), quickNames);
 
     var linksClean = edLinks.map(function (l) {
@@ -3396,6 +3441,8 @@
         updated.excerpt = excerpt;
         updated.body = body;
         updated.tags = tags;
+        /* 시기별·주제별 칩 상태를 그대로 저장 — 본문 낱말과 상관없이 이 칩에만 보이게 한다 */
+        updated.quick = quickIds;
         updated.files = edFilesExisting.concat(uploadedFiles);
         if (uploadedCoverPath) {
           var keys = ["thumbnail", "cover", "image"].filter(function (key) { return Object.prototype.hasOwnProperty.call(updated, key); });
@@ -3411,7 +3458,7 @@
         else delete updated.links;
         list[targetIdx] = updated;
       } else {
-        updated = { title: title, category: category, date: date, excerpt: excerpt, body: body, tags: tags, files: uploadedFiles };
+        updated = { title: title, category: category, date: date, excerpt: excerpt, body: body, tags: tags, quick: quickIds, files: uploadedFiles };
         if (uploadedCoverPath) updated.cover = uploadedCoverPath;
         var finalNewPrev = newPreviews.map(function (n3) { return n3.path; }).filter(Boolean);
         if (finalNewPrev.length) updated.previews = finalNewPrev;
