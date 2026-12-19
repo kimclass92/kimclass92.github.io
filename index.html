@@ -4,8 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>김교실</title>
-<meta name="description" content="김교실 — 유치원 수업 자료와 놀이 아이디어를 나누는 공간">
+<meta name="description" content="유치원 수업 자료와 놀이 아이디어, 교육정보를 모아 두는 교사 자료 아카이브">
 <meta name="theme-color" content="#ffffff">
+<meta name="author" content="김교실">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://kimclass92.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="김교실">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="김교실">
+<meta property="og:description" content="유치원 수업 자료와 놀이 아이디어, 교육정보를 모아 두는 교사 자료 아카이브">
+<meta property="og:image" content="https://kimclass92.github.io/files/og-kimclass.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="김교실 — 유치원 수업 자료와 놀이 아이디어 아카이브">
+<meta property="og:url" content="https://kimclass92.github.io/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="김교실">
+<meta name="twitter:description" content="유치원 수업 자료와 놀이 아이디어, 교육정보를 모아 두는 교사 자료 아카이브">
+<meta name="twitter:image" content="https://kimclass92.github.io/files/og-kimclass.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -110,7 +127,10 @@
     transition:background .16s ease, border-color .16s ease, color .16s ease;
   }
   .top-actions .link:hover{background:var(--bg-soft); border-color:var(--line-strong); color:var(--ink)}
+  .top-actions button.link{cursor:pointer}
   .top-actions .link svg{width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
+  .top-actions .link.link-accent{color:var(--accent); border-color:var(--accent-line); background:var(--accent-soft)}
+  .top-actions .link.link-accent:hover{background:#E0E7FF; border-color:#A5B4FC; color:var(--accent)}
   .iconbtn{
     display:none;
     width:38px; height:38px; place-items:center;
@@ -160,7 +180,10 @@
     color:#475569; word-break:keep-all;
   }
   .banner-meta{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:20px}
+  .chip-visit svg{width:13px; height:13px; flex:0 0 auto; stroke:var(--accent); fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
+  .chip-visit b{font-variant-numeric:tabular-nums}
   .chip{
+    display:inline-flex; align-items:center; gap:6px;
     display:inline-flex; align-items:center; gap:6px;
     padding:5px 11px; border-radius:999px;
     border:1px solid rgba(255,255,255,.9);
@@ -576,6 +599,75 @@
     font-size:11.5px; font-weight:500;
   }
 
+  /* ── 카드 좋아요 하트 ── */
+  .card-like{
+    position:absolute; top:8px; right:8px; z-index:2;
+    display:inline-flex; align-items:center; gap:3px;
+    height:28px; min-width:28px; padding:0 8px;
+    border:1px solid rgba(226,232,240,.9); border-radius:999px;
+    background:rgba(255,255,255,.92); color:#64748B;
+    font-size:11.5px; font-weight:700; line-height:1; letter-spacing:0;
+    font-variant-numeric:tabular-nums;
+    box-shadow:0 1px 4px rgba(15,23,42,.1);
+    -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+    cursor:pointer;
+    transition:color .15s ease, background .15s ease, border-color .15s ease, transform .15s ease;
+  }
+  .card-like svg{width:14px; height:14px; flex:0 0 auto; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+  .card-like:hover{color:#E11D48; border-color:#FECDD3; background:#FFF1F2}
+  .card-like:active{transform:scale(.94)}
+  .card-like:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .card-like.is-liked{color:#E11D48; background:#FFF1F2; border-color:#FDA4AF}
+  .card-like.is-liked svg{fill:currentColor; animation:heartPop .32s cubic-bezier(.2,.8,.3,1.3)}
+  .card-like .cl-count{display:inline-block; padding:0 1px}
+  .card-like .cl-count[hidden]{display:none}
+  @keyframes heartPop{0%{transform:scale(1)} 45%{transform:scale(1.35)} 100%{transform:scale(1)}}
+
+  /* ── 글 모달 하단: 좋아요 · 공유 ── */
+  .post-actions{
+    display:flex; flex-wrap:wrap; align-items:center; gap:10px;
+    margin-top:22px; padding-top:20px; border-top:1px solid var(--line);
+  }
+  .likebtn, .sharebtn{
+    display:inline-flex; align-items:center; gap:7px;
+    height:42px; padding:0 16px 0 14px;
+    border:1px solid var(--line); border-radius:999px;
+    background:#fff; color:var(--ink-2);
+    font-size:13.5px; font-weight:700; letter-spacing:-0.015em; line-height:1;
+    cursor:pointer; white-space:nowrap;
+    transition:background .16s ease, border-color .16s ease, color .16s ease, transform .12s ease, box-shadow .16s ease;
+  }
+  .likebtn svg, .sharebtn svg{width:17px; height:17px; flex:0 0 auto; stroke:currentColor; fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
+  .likebtn:hover{border-color:#FECDD3; background:#FFF1F2; color:#BE123C}
+  .likebtn:active, .sharebtn:active{transform:scale(.97)}
+  .likebtn:focus-visible, .sharebtn:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .likebtn .like-count{
+    display:inline-block; min-width:22px; padding:3px 7px; border-radius:999px;
+    background:var(--bg-mute); color:var(--ink-3);
+    font-size:12px; font-weight:700; text-align:center; font-variant-numeric:tabular-nums;
+  }
+  .likebtn.is-liked{border-color:#FDA4AF; background:#FFF1F2; color:#E11D48}
+  .likebtn.is-liked svg{fill:currentColor}
+  .likebtn.is-liked .like-count{background:rgba(225,29,72,.1); color:#E11D48}
+  .likebtn.is-loading{opacity:.65; pointer-events:none}
+  .likebtn.pop svg{animation:heartPop .36s cubic-bezier(.2,.8,.3,1.3)}
+  .sharebtn{font-weight:600; color:var(--ink-2)}
+  .sharebtn:hover{border-color:var(--accent-line); background:var(--accent-soft); color:var(--accent)}
+
+  /* ── 토스트 ── */
+  .toast{
+    position:fixed; left:50%; bottom:30px; z-index:95;
+    transform:translate(-50%, 14px); opacity:0;
+    max-width:calc(100vw - 32px);
+    padding:12px 20px; border-radius:999px;
+    background:rgba(15,23,42,.92); color:#fff;
+    font-size:13.5px; font-weight:600; letter-spacing:-0.01em; line-height:1.4;
+    box-shadow:0 12px 32px rgba(15,23,42,.28);
+    pointer-events:none; text-align:center; word-break:keep-all;
+    transition:opacity .2s ease, transform .2s ease;
+  }
+  .toast.show{opacity:1; transform:translate(-50%, 0)}
+
   /* ── 반응형 ── */
   @media (max-width:1400px){
     .layout{grid-template-columns:minmax(0,1fr) 260px; gap:32px}
@@ -636,6 +728,11 @@
     .sheet-cover img{max-height:260px}
     .quicklink{padding:11px 18px; font-size:14px}
     .file .dl span{display:none}
+    .card-like{top:6px; right:6px; height:26px; min-width:26px; padding:0 7px; font-size:11px}
+    .card-like svg{width:13px; height:13px}
+    .post-actions{gap:8px; margin-top:20px; padding-top:18px}
+    .likebtn, .sharebtn{height:40px; padding:0 14px 0 12px; font-size:13px}
+    .toast{bottom:20px; font-size:13px; padding:11px 18px}
     footer{padding-bottom:40px}
   }
   @media (prefers-reduced-motion:reduce){
@@ -657,6 +754,10 @@
     <div class="top-actions">
       <button class="iconbtn" id="mSearchBtn" type="button" aria-label="검색 열기" aria-expanded="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
+      </button>
+      <button class="link link-accent" id="shareSiteBtn" type="button" aria-label="김교실 공유하기">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6"></circle><circle cx="6" cy="12" r="2.6"></circle><circle cx="18" cy="19" r="2.6"></circle><path d="m8.3 10.7 7.4-4.3"></path><path d="m8.3 13.3 7.4 4.3"></path></svg>
+        <span>공유하기</span>
       </button>
       <a class="link" href="admin.html" aria-label="관리자">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a3.2 3.2 0 0 1 3.2 3.2V9h1.6a1.4 1.4 0 0 1 1.4 1.4v7.2a1.4 1.4 0 0 1-1.4 1.4H7.2a1.4 1.4 0 0 1-1.4-1.4v-7.2A1.4 1.4 0 0 1 7.2 9h1.6V7.2A3.2 3.2 0 0 1 12 4Z"></path><path d="M10.4 9V7.2a1.6 1.6 0 0 1 3.2 0V9"></path></svg>
@@ -687,6 +788,10 @@
           <span class="chip"><b id="mCount">0</b>개의 자료</span>
           <span class="chip" id="mUpdated">최근 업데이트 —</span>
           <span class="chip" id="mFiles"><b>0</b>개의 첨부 파일</span>
+          <span class="chip chip-visit" id="mVisitChip" hidden title="여러분의 방문을 모두 합친 누적 방문 수예요">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"></path><circle cx="12" cy="12" r="2.6"></circle></svg>
+            누적 방문 <b id="mVisits">0</b>명
+          </span>
         </div>
       </div>
       <div class="banner-art" aria-hidden="true">
@@ -800,9 +905,22 @@
         <div class="files" id="mFileList"></div>
       </div>
       <div class="tags" id="mTags"></div>
+      <div class="post-actions">
+        <button class="likebtn" id="mLike" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4s-7.6-4.5-7.6-10.2A4.6 4.6 0 0 1 12 7.3a4.6 4.6 0 0 1 7.6 2.9C19.6 15.9 12 20.4 12 20.4Z"></path></svg>
+          <span class="like-label">좋아요</span>
+          <span class="like-count" id="mLikeCount">…</span>
+        </button>
+        <button class="sharebtn" id="mShare" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6"></circle><circle cx="6" cy="12" r="2.6"></circle><circle cx="18" cy="19" r="2.6"></circle><path d="m8.3 10.7 7.4-4.3"></path><path d="m8.3 13.3 7.4 4.3"></path></svg>
+          <span>이 글 공유</span>
+        </button>
+      </div>
     </div>
   </div>
 </div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script>
 (function () {
@@ -841,7 +959,8 @@
    "catSections","resultView","resultTitle","resultCount","resultGrid","resultBack","emptyAll","noResult",
    "sideList","sideTotal",
    "q","q2","mSearchBtn","mSearch","searchForm",
-   "modal","mCat","mDate","mTitle","mCover","mCoverImg","mBody","mPreviews","mLinks","mAttach","mFileList","mTags","mClose","main"
+   "modal","mCat","mDate","mTitle","mCover","mCoverImg","mBody","mPreviews","mLinks","mAttach","mFileList","mTags","mClose","main",
+   "mVisits","mVisitChip","mLike","mLikeCount","mShare","shareSiteBtn","toast"
   ].forEach(function (id) { el[id] = document.getElementById(id); });
 
   var ICON_CLIP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5 12.3 19.2a5 5 0 0 1-7.1-7.1l8-8a3.3 3.3 0 0 1 4.7 4.7l-8 8a1.7 1.7 0 0 1-2.4-2.4l7.4-7.4"></path></svg>';
@@ -851,6 +970,292 @@
   var ICON_EXT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5"></path><path d="M19 5 11 13"></path><path d="M19 13.5V18a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18V7a1.5 1.5 0 0 1 1.5-1.5H10"></path></svg>';
 
   function on(node, ev, fn) { if (node) node.addEventListener(ev, fn); }
+
+  /* ── 방문자 수 · 좋아요 · 공유 (abacus 카운터) ── */
+  var COUNTER_BASE = "https://abacus.jasoncameron.dev";
+  var COUNTER_NS = "kimclass92.github.io";
+  var VISIT_KEY = "visits";
+  var likedPosts = {};
+  var likeCache = {};
+  var likeBusy = {};
+  var currentPostId = null;
+  var currentPost = null;
+  var likeLoadToken = 0;
+
+  function fmtNum(n) {
+    var v = Number(n) || 0;
+    try { return v.toLocaleString("ko-KR"); } catch (e) { return String(v); }
+  }
+  function storeGet(store, k) { try { return store.getItem(k); } catch (e) { return null; } }
+  function storeSet(store, k, v) { try { store.setItem(k, v); } catch (e) {} }
+
+  function loadLiked() {
+    try {
+      var arr = JSON.parse(storeGet(localStorage, "kimclass92_liked") || "[]");
+      if (Array.isArray(arr)) arr.forEach(function (id) { if (typeof id === "string") likedPosts[id] = true; });
+    } catch (e) {}
+  }
+  function saveLiked() {
+    storeSet(localStorage, "kimclass92_liked", JSON.stringify(Object.keys(likedPosts)));
+  }
+  function loadLikeCache() {
+    try {
+      var raw = JSON.parse(storeGet(sessionStorage, "kimclass92_like_cache") || "{}");
+      var now = Date.now();
+      Object.keys(raw || {}).forEach(function (id) {
+        var e = raw[id];
+        if (Array.isArray(e) && typeof e[0] === "number" && now - e[1] < 30 * 60 * 1000) likeCache[id] = e[0];
+      });
+    } catch (e) {}
+  }
+  function saveLikeCache() {
+    try {
+      var out = {}, now = Date.now();
+      Object.keys(likeCache).forEach(function (id) { out[id] = [likeCache[id], now]; });
+      storeSet(sessionStorage, "kimclass92_like_cache", JSON.stringify(out));
+    } catch (e) {}
+  }
+
+  /* 글 구분자: 제목+날짜 기반 고정 해시 (카운터 키 규칙 [A-Za-z0-9_-.]{3,64} 에 맞춤) */
+  function postId(p) {
+    if (p && typeof p.pid === "string" && /^[A-Za-z0-9_.-]{3,64}$/.test(p.pid)) return p.pid;
+    var s = String(p && p.title || "") + "|" + String(p && p.date || "");
+    var h = 0x811c9dc5;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+    return "p" + ("0000000" + (h >>> 0).toString(36)).slice(-7);
+  }
+
+  function counterGet(key) {
+    return fetch(COUNTER_BASE + "/get/" + COUNTER_NS + "/" + key, { cache: "no-store" }).then(function (r) {
+      if (r.status === 404) return 0;
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json().then(function (d) {
+        var v = Number(d && d.value);
+        if (!isFinite(v)) throw new Error("bad response");
+        return v;
+      });
+    });
+  }
+  function counterHit(key) {
+    return fetch(COUNTER_BASE + "/hit/" + COUNTER_NS + "/" + key, { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json().then(function (d) {
+        var v = Number(d && d.value);
+        if (!isFinite(v)) throw new Error("bad response");
+        return v;
+      });
+    });
+  }
+
+  /* ── 토스트 ── */
+  var toastTimer = null;
+  function showToast(msg) {
+    if (!el.toast) return;
+    el.toast.textContent = msg;
+    el.toast.hidden = false;
+    el.toast.classList.remove("show");
+    void el.toast.offsetWidth;
+    el.toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      el.toast.classList.remove("show");
+      toastTimer = setTimeout(function () { el.toast.hidden = true; }, 240);
+    }, 2300);
+  }
+
+  /* ── 누적 방문자 수 (세션당 1회 +1) ── */
+  function showVisits(n) {
+    if (!el.mVisitChip || !el.mVisits) return;
+    el.mVisits.textContent = fmtNum(n);
+    el.mVisitChip.hidden = false;
+  }
+  function initVisits() {
+    var cached = Number(storeGet(localStorage, "kimclass92_visits_last") || 0);
+    if (cached > 0) showVisits(cached);
+    var counted = storeGet(sessionStorage, "kimclass92_visit_counted") === "1";
+    var req = counted
+      ? counterGet(VISIT_KEY)
+      : counterHit(VISIT_KEY).then(function (v) { storeSet(sessionStorage, "kimclass92_visit_counted", "1"); return v; });
+    req.then(function (v) {
+      storeSet(localStorage, "kimclass92_visits_last", String(v));
+      showVisits(v);
+    }).catch(function () {
+      if (counted) return;
+      setTimeout(function () {
+        counterGet(VISIT_KEY).then(function (v) {
+          storeSet(sessionStorage, "kimclass92_visit_counted", "1");
+          storeSet(localStorage, "kimclass92_visits_last", String(v));
+          showVisits(v);
+        }).catch(function () {});
+      }, 3000);
+    });
+  }
+
+  /* ── 글 좋아요 ── */
+  function paintCardLikes(id) {
+    var liked = !!likedPosts[id];
+    var count = likeCache[id];
+    Array.prototype.forEach.call(document.querySelectorAll('.card-like[data-like-id="' + id + '"]'), function (btn) {
+      btn.classList.toggle("is-liked", liked);
+      btn.setAttribute("aria-pressed", liked ? "true" : "false");
+      var c = btn.querySelector(".cl-count");
+      if (c) {
+        if (count == null) { c.hidden = true; c.textContent = ""; }
+        else { c.textContent = fmtNum(count); c.hidden = (!liked && count === 0); }
+      }
+      btn.setAttribute("aria-label", "좋아요" + (count != null && count > 0 ? " " + count + "개" : ""));
+      btn.title = liked ? "좋아요를 눌렀어요" : "좋아요";
+    });
+  }
+  function paintModalLike(id) {
+    if (!el.mLike) return;
+    var liked = !!likedPosts[id];
+    var label = el.mLike.querySelector(".like-label");
+    el.mLike.classList.toggle("is-liked", liked);
+    el.mLike.setAttribute("aria-pressed", liked ? "true" : "false");
+    if (label) label.textContent = liked ? "좋아했어요" : "좋아요";
+    var count = likeCache[id];
+    if (el.mLikeCount) el.mLikeCount.textContent = count == null ? "…" : fmtNum(count);
+  }
+  function loadPostLikes(id) {
+    var token = ++likeLoadToken;
+    paintModalLike(id);
+    counterGet("like-" + id).then(function (v) {
+      likeCache[id] = v;
+      saveLikeCache();
+      paintCardLikes(id);
+      if (token === likeLoadToken && currentPostId === id && el.mLikeCount) el.mLikeCount.textContent = fmtNum(v);
+    }).catch(function () {
+      if (token === likeLoadToken && currentPostId === id && el.mLikeCount) {
+        el.mLikeCount.textContent = likeCache[id] != null ? fmtNum(likeCache[id]) : "–";
+      }
+    });
+  }
+  function likePost(id) {
+    if (!id) return;
+    if (likedPosts[id]) { showToast("이미 좋아요를 누른 글이에요 ♥"); return; }
+    if (likeBusy[id]) return;
+    likeBusy[id] = true;
+    if (currentPostId === id && el.mLike) el.mLike.classList.add("is-loading");
+    counterHit("like-" + id).then(function (v) {
+      delete likeBusy[id];
+      likedPosts[id] = true;
+      saveLiked();
+      likeCache[id] = v;
+      saveLikeCache();
+      paintCardLikes(id);
+      if (currentPostId === id) {
+        paintModalLike(id);
+        if (el.mLike) {
+          el.mLike.classList.remove("is-loading");
+          el.mLike.classList.remove("pop"); void el.mLike.offsetWidth; el.mLike.classList.add("pop");
+        }
+      }
+      showToast("좋아요 ♥ 감사해요!");
+    }).catch(function (err) {
+      delete likeBusy[id];
+      if (el.mLike) el.mLike.classList.remove("is-loading");
+      var rate = /429/.test(String(err && err.message));
+      showToast(rate ? "지금은 요청이 많아요. 잠시 후 다시 눌러 주세요." : "좋아요를 누르지 못했어요. 잠시 후 다시 눌러 주세요.");
+    });
+  }
+
+  /* 카드에 보이는 하트의 좋아요 수는 화면에 들어온 카드만 천천히(초당 ~2회) 불러온다 */
+  var likeQueue = [], likeQueued = {}, likeAttempts = {}, likePumpTimer = null, likeCooldownUntil = 0;
+  function enqueueLike(id) {
+    if (!id || likeCache[id] != null || likeQueued[id]) return;
+    likeQueued[id] = true;
+    likeQueue.push(id);
+    pumpLikeQueue();
+  }
+  function pumpLikeQueue() {
+    if (likePumpTimer || !likeQueue.length) return;
+    var delay = Math.max(450, likeCooldownUntil - Date.now());
+    likePumpTimer = setTimeout(function () {
+      likePumpTimer = null;
+      if (Date.now() < likeCooldownUntil) { pumpLikeQueue(); return; }
+      var id = likeQueue.shift();
+      if (!id) return;
+      delete likeQueued[id];
+      counterGet("like-" + id).then(function (v) {
+        likeCache[id] = v;
+        saveLikeCache();
+        paintCardLikes(id);
+      }).catch(function (err) {
+        if (/429/.test(String(err && err.message)) && (likeAttempts[id] || 0) < 2) {
+          likeAttempts[id] = (likeAttempts[id] || 0) + 1;
+          likeCooldownUntil = Date.now() + 4000;
+          if (!likeQueued[id]) { likeQueued[id] = true; likeQueue.unshift(id); }
+        }
+      }).then(pumpLikeQueue);
+    }, delay);
+  }
+  var likeObserver = null;
+  if ("IntersectionObserver" in window) {
+    likeObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        likeObserver.unobserve(en.target);
+        enqueueLike(en.target.dataset.likeId);
+      });
+    }, { rootMargin: "250px 0px" });
+  }
+  function observeCardLikes(root) {
+    if (!root) return;
+    Array.prototype.forEach.call(root.querySelectorAll(".card-like"), function (btn) {
+      paintCardLikes(btn.dataset.likeId);
+      if (likeCache[btn.dataset.likeId] != null) return;
+      if (likeObserver) likeObserver.observe(btn);
+      else enqueueLike(btn.dataset.likeId);
+    });
+  }
+
+  /* ── 공유하기 ── */
+  function isMobileUA() { return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent); }
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.setAttribute("readonly", "");
+        ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (ok) resolve(); else reject(new Error("copy failed"));
+      } catch (e) { reject(e); }
+    });
+  }
+  function siteLink() {
+    var href = location.href.split("#")[0].split("?")[0];
+    return href.replace(/index\.html?$/i, "");
+  }
+  function postLink(id) { return siteLink().replace(/\/?$/, "/") + "?post=" + encodeURIComponent(id); }
+  function shareLink(opts, okMsg) {
+    if (isMobileUA() && navigator.share) {
+      navigator.share(opts).catch(function (err) {
+        if (err && err.name === "AbortError") return;
+        copyText(opts.url).then(function () { showToast(okMsg); })
+          .catch(function () { window.prompt("이 링크를 복사해 주세요:", opts.url); });
+      });
+      return;
+    }
+    copyText(opts.url).then(function () { showToast(okMsg); })
+      .catch(function () { window.prompt("이 링크를 복사해 주세요:", opts.url); });
+  }
+  function setUrlPost(id) {
+    if (!window.history || !history.replaceState) return;
+    var url = location.pathname + (id ? "?post=" + encodeURIComponent(id) : "");
+    try { history.replaceState(null, "", url); } catch (e) {}
+  }
+  function openFromQuery() {
+    var id = "";
+    try { id = new URLSearchParams(location.search).get("post") || ""; } catch (e) {}
+    if (!id) return;
+    for (var i = 0; i < posts.length; i++) {
+      if (postId(posts[i]) === id) { openPost(posts[i]); return; }
+    }
+  }
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -1013,28 +1418,44 @@
   function cardHTML(p, i) {
     var t = thumbOf(p);
     var fmts = formatsOf(p);
+    var id = postId(p);
+    var liked = !!likedPosts[id];
+    var count = likeCache[id];
     var inner;
     if (t) {
-      inner = '<img src="' + esc(encodeURI(t.src)) + '" alt="" loading="lazy" decoding="async">';
+      inner = '<img src="' + esc(encodeURI(t.src)) + '" alt="" aria-hidden="true" loading="lazy" decoding="async">';
     } else {
-      inner = '<span class="gen p' + paletteIndex(catOf(p)) + '">' +
+      inner = '<span class="gen p' + paletteIndex(catOf(p)) + '" aria-hidden="true">' +
         '<span class="gen-top"><span class="gen-chip">' + esc(catOf(p)) + "</span></span>" +
         '<span class="gen-title">' + esc(String(p.title || "제목 없음").slice(0, 60)) + "</span>" +
         '<span class="gen-foot">' + fmts.map(function (f) { return '<span class="fmt">' + esc(f) + "</span>"; }).join("") + "</span>" +
         "</span>";
     }
-    return '<button class="pcard" type="button" data-i="' + i + '">' +
-      '<span class="thumb" aria-hidden="true">' + inner + "</span>" +
+    var likeHTML = '<button class="card-like' + (liked ? " is-liked" : "") + '" type="button" data-like-id="' + esc(id) + '" aria-pressed="' + (liked ? "true" : "false") + '" aria-label="좋아요" title="좋아요">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4s-7.6-4.5-7.6-10.2A4.6 4.6 0 0 1 12 7.3a4.6 4.6 0 0 1 7.6 2.9C19.6 15.9 12 20.4 12 20.4Z"></path></svg>' +
+      '<span class="cl-count"' + (count == null || (!liked && count === 0) ? " hidden" : "") + ">" + (count == null ? "" : fmtNum(count)) + "</span>" +
+      "</button>";
+    return '<article class="pcard" role="button" tabindex="0" data-i="' + i + '">' +
+      '<span class="thumb">' + inner + likeHTML + "</span>" +
       '<span class="ptitle">' + esc(p.title || "제목 없음") + "</span>" +
       '<span class="pmeta">' + esc(catOf(p)) + (p.date ? " · " + esc(fmtDate(p.date)) : "") + "</span>" +
-      "</button>";
+      "</article>";
   }
 
   function bindCards(root, list) {
     if (!root) return;
-    root.querySelectorAll(".pcard").forEach(function (btn) {
-      btn.addEventListener("click", function () { openPost(list[Number(btn.dataset.i)]); });
+    root.querySelectorAll(".pcard").forEach(function (card) {
+      card.addEventListener("click", function (e) {
+        var like = e.target.closest ? e.target.closest(".card-like") : null;
+        if (like) { e.stopPropagation(); likePost(like.dataset.likeId); return; }
+        openPost(list[Number(card.dataset.i)]);
+      });
+      card.addEventListener("keydown", function (e) {
+        if (e.target !== card) return;
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPost(list[Number(card.dataset.i)]); }
+      });
     });
+    observeCardLikes(root);
   }
 
   /* ── 렌더 ── */
@@ -1210,14 +1631,23 @@
 
     el.mTags.innerHTML = (p.tags || []).map(function (tg) { return '<span class="tag">#' + esc(tg) + "</span>"; }).join("");
 
+    currentPost = p;
+    currentPostId = postId(p);
+    setUrlPost(currentPostId);
     el.modal.hidden = false;
     document.body.classList.add("locked");
     if (el.mClose) el.mClose.focus();
+    loadPostLikes(currentPostId);
   }
 
   function closeModal() {
     el.modal.hidden = true;
     document.body.classList.remove("locked");
+    currentPost = null;
+    currentPostId = null;
+    likeLoadToken++;
+    if (el.mLike) { el.mLike.classList.remove("is-liked", "is-loading", "pop"); el.mLike.setAttribute("aria-pressed", "false"); }
+    setUrlPost(null);
   }
 
   function scrollToMain() {
@@ -1274,6 +1704,14 @@
   });
 
   on(el.mClose, "click", closeModal);
+  on(el.mLike, "click", function () { if (currentPostId) likePost(currentPostId); });
+  on(el.mShare, "click", function () {
+    if (!currentPostId || !currentPost) return;
+    shareLink({ title: (currentPost.title || "김교실") + " · 김교실", url: postLink(currentPostId) }, "이 글 링크가 복사됐어요!");
+  });
+  on(el.shareSiteBtn, "click", function () {
+    shareLink({ title: "김교실", text: "유치원 수업 자료와 놀이 아이디어를 모아 둔 김교실이에요.", url: siteLink() }, "링크가 복사됐어요!");
+  });
   on(el.modal, "click", function (e) { if (e.target === el.modal) closeModal(); });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") {
@@ -1294,6 +1732,9 @@
   });
 
   /* ── 데이터 ── */
+  loadLiked();
+  loadLikeCache();
+  initVisits();
   fetch("./config.json", { cache: "no-store" })
     .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
     .then(function (data) { applyConfig(normalizeConfig(data)); })
@@ -1312,7 +1753,7 @@
           console.warn("posts.json을 읽지 못했습니다:", err);
         });
     })
-    .then(render);
+    .then(function () { render(); openFromQuery(); });
 })();
 </script>
 </body>
