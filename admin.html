@@ -1189,6 +1189,18 @@
   renderCover();
   connectedView(false);
 
+  /* 화면 미리보기: admin.html?preview=1 이면 토큰 없이 글쓰기 폼(시기별·주제별 선택 칩 포함)만 보여 준다. 저장은 되지 않는다. */
+  if (/[?&]preview=1(&|$)/.test(location.search)) {
+    cfg = normalizeConfig(DEFAULT_CONFIG);
+    connectedView(true);
+    ui.connectedBar.hidden = true;
+    ui.settingsCard.hidden = true;
+    ui.manageCard.hidden = true;
+    renderCfgInputs();
+    ui.formOk.hidden = false;
+    ui.formOk.textContent = "미리보기 화면입니다. 실제로 저장하려면 GitHub 연결 후 사용해 주세요.";
+  }
+
   var saved = "";
   try { saved = localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { saved = ""; }
   if (saved) {
