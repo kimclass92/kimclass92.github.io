@@ -838,10 +838,6 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6"></circle><circle cx="6" cy="12" r="2.6"></circle><circle cx="18" cy="19" r="2.6"></circle><path d="m8.3 10.7 7.4-4.3"></path><path d="m8.3 13.3 7.4 4.3"></path></svg>
         <span>공유하기</span>
       </button>
-      <a class="link" href="admin.html" aria-label="관리자">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a3.2 3.2 0 0 1 3.2 3.2V9h1.6a1.4 1.4 0 0 1 1.4 1.4v7.2a1.4 1.4 0 0 1-1.4 1.4H7.2a1.4 1.4 0 0 1-1.4-1.4v-7.2A1.4 1.4 0 0 1 7.2 9h1.6V7.2A3.2 3.2 0 0 1 12 4Z"></path><path d="M10.4 9V7.2a1.6 1.6 0 0 1 3.2 0V9"></path></svg>
-        <span>관리자</span>
-      </a>
     </div>
   </div>
   <div class="msearch" id="mSearch">
@@ -975,7 +971,6 @@
     <span class="f-brand">김교실<span class="dot">.</span></span>
     <div class="f-right">
       <span>각 글을 열어 파일을 누르면 바로 내려받을 수 있습니다.</span>
-      <a class="f-admin" href="admin.html">관리</a>
     </div>
   </footer>
 </div>
@@ -1056,11 +1051,14 @@
 
   /* 빠른 필터: 제목·요약·태그에서 키워드 일치 (#키워드는 태그 일치, ai는 영문 낱말 단위) */
   var QUICK_FILTERS = [
-    { id: "newterm", group: "시기", label: "3월 새학기", kws: ["새학기", "신학기", "학기초", "3월"] },
-    { id: "spring", group: "시기", label: "봄·자연", kws: ["봄과 친해지기", "봄놀이", "봄미술", "봄수업", "봄활동", "나비", "나뭇잎", "식물", "꽃", "숲"] },
-    { id: "earth", group: "시기", label: "지구의 날", kws: ["지구의 날", "지구 보호", "분리배출", "음식물쓰레기", "멸종위기", "환경교육", "환경 도전"] },
-    { id: "xmas", group: "시기", label: "크리스마스", kws: ["크리스마스", "산타"] },
-    { id: "winter", group: "시기", label: "겨울", kws: ["겨울", "눈아이", "눈사람"] },
+    { id: "newterm", group: "시기", label: "새학기", kws: ["새학기", "신학기", "학기초", "3월"] },
+    { id: "habits", group: "시기", label: "기본생활습관", kws: ["양치", "손씻기", "손 씻기", "화장실", "미세먼지", "대기오염", "위생", "영양", "식중독", "안전", "건강", "청결"] },
+    { id: "spring", group: "시기", label: "봄", kws: ["봄", "나뭇잎", "나비", "꽃", "새싹"] },
+    { id: "summer", group: "시기", label: "여름", kws: ["여름"] },
+    { id: "autumn", group: "시기", label: "가을", kws: ["가을"] },
+    { id: "winter", group: "시기", label: "겨울", kws: ["겨울", "눈아이", "눈사람", "김장", "크리스마스", "산타"] },
+    { id: "graduation", group: "시기", label: "졸업", kws: ["졸업", "졸업식", "수료"] },
+    { id: "event", group: "시기", label: "계기교육", kws: ["지구의 날", "지구 보호", "멸종위기", "어린이날", "어린이 날", "환경교육", "환경 교육", "환경 도전", "분리배출", "음식물쓰레기", "아동학대", "정보통신윤리", "독도", "기념일", "크리스마스", "계기교육", "김치의 날", "식목일", "한글날"] },
     { id: "deco", group: "주제", label: "환경구성", kws: ["환경구성", "환경 구성", "라벨링", "가랜드", "이름표", "생일판", "안내판", "하루 일과"] },
     { id: "emotion", group: "주제", label: "감정놀이", kws: ["감정", "사회정서"] },
     { id: "talk", group: "주제", label: "이야기나누기", kws: ["이야기나누기"] },
@@ -1680,7 +1678,8 @@
     var season = "", topic = "";
     QUICK_FILTERS.forEach(function (f) {
       var n = quickCount(f);
-      if (!n) return; /* 글이 하나도 없는 필터 버튼은 숨긴다 */
+      /* 시기별 칩은 0건이어도 숨기지 않고 8개 모두 보여 준다(클릭 시 빈 상태 안내). 주제별은 글이 있는 것만. */
+      if (!n && f.group !== "시기") return;
       var b = '<button class="qf-chip" type="button" data-qf="' + f.id + '" aria-pressed="' + (activeQuick === f.id ? "true" : "false") + '">' +
         esc(f.label) + '<span class="n">' + n + "</span></button>";
       if (f.group === "시기") season += b; else topic += b;
@@ -1791,6 +1790,12 @@
       var n = renderResult();
       el.resultGrid.hidden = n === 0;
       el.noResult.hidden = n > 0;
+      if (n === 0) {
+        var qfNow = activeQuick ? qfById(activeQuick) : null;
+        var nrH = el.noResult.querySelector("h3"), nrP = el.noResult.querySelector("p");
+        if (nrH) nrH.textContent = qfNow ? "‘" + qfNow.label + "’ 자료가 아직 없습니다" : "찾는 자료가 없습니다";
+        if (nrP) nrP.textContent = qfNow ? "다른 시기·주제를 골라 보거나, 분류를 ‘전체’로 바꿔 보세요." : "다른 낱말로 검색하거나 분류를 ‘전체’로 바꿔 보세요.";
+      }
     } else {
       el.homeView.hidden = false;
       el.resultView.hidden = true;
