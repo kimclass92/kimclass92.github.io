@@ -27,7 +27,7 @@
     --accent-line:#C7D2FE;
     --radius:14px;
     --topbar-h:64px;
-    --wrap:1160px;
+    --wrap:1320px;
     --shadow-1:0 1px 2px rgba(15,23,42,.04);
     --shadow-2:0 2px 4px rgba(15,23,42,.04), 0 12px 28px rgba(15,23,42,.08);
     --shadow-3:0 28px 70px rgba(15,23,42,.24);
@@ -245,7 +245,7 @@
   /* ── 카드 그리드 ── */
   .grid{
     display:grid;
-    grid-template-columns:repeat(5, minmax(0,1fr));
+    grid-template-columns:repeat(6, minmax(0,1fr));
     gap:22px 16px;
   }
   .pcard{
@@ -577,8 +577,13 @@
   }
 
   /* ── 반응형 ── */
-  @media (max-width:1080px){
+  @media (max-width:1400px){
     .layout{grid-template-columns:minmax(0,1fr) 260px; gap:32px}
+  }
+  @media (max-width:1199px){
+    .grid{grid-template-columns:repeat(4, minmax(0,1fr)); gap:20px 14px}
+  }
+  @media (max-width:1080px){
     .grid{grid-template-columns:repeat(3, minmax(0,1fr)); gap:20px 14px}
     .banner-art{width:206px; height:144px}
   }
@@ -1075,7 +1080,7 @@
 
   function renderHome() {
     var all = sorted();
-    var latest = all.slice(0, 5);
+    var latest = all.slice(0, 6);
     el.latestSec.hidden = latest.length === 0;
     el.latestCount.textContent = latest.length ? "최신 " + latest.length + "개" : "";
     el.latestGrid.innerHTML = latest.map(cardHTML).join("");
@@ -1086,7 +1091,7 @@
     categoryList().forEach(function (cat) {
       if (!c[cat]) return;
       var items = all.filter(function (p) { return catOf(p) === cat; });
-      groups.push({ cat: cat, items: items, shown: items.slice(0, 5) });
+      groups.push({ cat: cat, items: items, shown: items.slice(0, 6) });
     });
 
     el.catSections.innerHTML = groups.map(function (g) {
