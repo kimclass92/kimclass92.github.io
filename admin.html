@@ -203,6 +203,27 @@
   .status{font-size:13px; color:var(--ink-3); letter-spacing:-0.005em}
   .status.ok{color:var(--ok); font-weight:500}
   .status.err{color:var(--danger); font-weight:500}
+
+  /* 시기별·주제별 선택 칩 (index.html 빠른 필터와 자동 연동) */
+  .pickchips{display:flex; flex-wrap:wrap; gap:6px; margin-top:2px}
+  .pickchip{
+    display:inline-flex; align-items:center; gap:5px;
+    height:32px; padding:0 12px;
+    border:1px solid var(--line); border-radius:999px;
+    background:#fff; color:var(--ink-2);
+    font:inherit; font-size:12.5px; font-weight:600; letter-spacing:-0.02em; line-height:1;
+    white-space:nowrap; cursor:pointer;
+    transition:background .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease, transform .12s ease;
+  }
+  .pickchip:hover{border-color:var(--accent-line); background:var(--accent-soft); color:var(--accent)}
+  .pickchip:active{transform:scale(.97)}
+  .pickchip:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .pickchip[aria-pressed="true"]{
+    background:var(--accent); border-color:var(--accent); color:#fff;
+    box-shadow:0 4px 12px rgba(79,70,229,.26);
+  }
+  .pickchip[aria-pressed="true"]:hover{background:var(--accent-hover); border-color:var(--accent-hover); color:#fff}
+  .pickchip[aria-pressed="true"]::before{content:"✓"; font-size:11px; font-weight:700}
   .alert{
     margin-top:16px; padding:12px 14px;
     border:1px solid var(--danger-line); border-radius:10px;
@@ -347,6 +368,13 @@
       <label for="pTags">태그 <span class="opt">— 쉼표로 구분</span></label>
       <input id="pTags" type="text" placeholder="가을, 과학, 만 5세">
 
+      <label>시기별 <span class="opt">— 해당하는 것을 여러 개 고르세요. 빠른 필터 ‘시기별’에 자동으로 들어갑니다</span></label>
+      <div class="pickchips" id="pickSeason" role="group" aria-label="시기별 선택"></div>
+
+      <label>주제별 <span class="opt">— 해당하는 것을 여러 개 고르세요. 빠른 필터 ‘주제별’에 자동으로 들어갑니다</span></label>
+      <div class="pickchips" id="pickTopic" role="group" aria-label="주제별 선택"></div>
+      <p class="fine">고른 시기·주제 이름은 저장할 때 태그에 자동으로 들어갑니다. 태그 칸에 같은 이름이 이미 있으면 한 번만 저장돼요. (다시 누르면 선택이 풀립니다.)</p>
+
       <label>대표 표지 이미지 <span class="opt">— 선택. 비우면 첨부한 이미지 첫 장, 그것도 없으면 자동 표지 카드로 나옵니다</span></label>
       <div class="cover-pick">
         <div class="cover-preview" id="coverPreview"><span class="ph">표지 없음</span></div>
@@ -435,6 +463,7 @@
     pCover: $("pCover"), coverName: $("coverName"),
     editorCard: $("editorCard"), postForm: $("postForm"), pCat: $("pCat"), pDate: $("pDate"),
     pTitle: $("pTitle"), pExcerpt: $("pExcerpt"), pBody: $("pBody"), pTags: $("pTags"),
+    pickSeason: $("pickSeason"), pickTopic: $("pickTopic"),
     drop: $("drop"), pickBtn: $("pickBtn"), pFiles: $("pFiles"), fileList: $("fileList"),
     submitBtn: $("submitBtn"), formStatus: $("formStatus"), formAlert: $("formAlert"), formOk: $("formOk"),
     manageCard: $("manageCard"), adminPosts: $("adminPosts"), refreshBtn: $("refreshBtn")
@@ -920,9 +949,44 @@
     return t.length > 120 ? t.slice(0, 120) + "…" : t;
   }
 
+  /* ── 시기별·주제별 선택 칩: index.html QUICK_FILTERS와 같은 이름 ── */
+  var QUICK_SEASON = ["새학기", "기본생활습관", "안전", "수료·졸업", "환경의날", "국경일", "크리스마스", "짜투리시간"];
+  var QUICK_TOPIC = ["유치원과 친구", "나와 가족", "감정/마음", "동식물", "우리동네", "교통기관", "탐험(공룡·우주)", "우리나라", "세계여러나라", "숫자", "한글", "사계절"];
+  function pickChipHTML(name) {
+    return '<button class="pickchip" type="button" data-pick="' + escapeHtml(name) + '" aria-pressed="false">' + escapeHtml(name) + "</button>";
+  }
+  function renderPickChips() {
+    if (ui.pickSeason) ui.pickSeason.innerHTML = QUICK_SEASON.map(pickChipHTML).join("");
+    if (ui.pickTopic) ui.pickTopic.innerHTML = QUICK_TOPIC.map(pickChipHTML).join("");
+  }
+  function pickedQuickNames() {
+    var out = [];
+    document.querySelectorAll("#pickSeason .pickchip[aria-pressed='true'], #pickTopic .pickchip[aria-pressed='true']").forEach(function (b) {
+      out.push(b.getAttribute("data-pick"));
+    });
+    return out;
+  }
+  function clearPickedQuick() {
+    document.querySelectorAll(".pickchip[aria-pressed='true']").forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+  }
+  [ui.pickSeason, ui.pickTopic].forEach(function (box) {
+    if (!box) return;
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest("button.pickchip");
+      if (!b) return;
+      b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true");
+    });
+  });
+  renderPickChips();
+
   function parseTags(v) {
     return String(v || "").split(/[,，]/).map(function (t) { return t.trim().replace(/^#/, ""); })
-      .filter(function (t, i, arr) { return t && arr.indexOf(t) === i; }).slice(0, 12);
+      .filter(function (t, i, arr) { return t && arr.indexOf(t) === i; }).slice(0, 40);
+  }
+  function mergePickedTags(base, pickedNames) {
+    var out = (base || []).slice();
+    (pickedNames || []).forEach(function (n) { if (n && out.indexOf(n) === -1) out.push(n); });
+    return out;
   }
 
   function todayLocal() {
@@ -942,7 +1006,7 @@
     var date = ui.pDate.value || todayLocal();
     var body = ui.pBody.value.trim();
     var excerpt = ui.pExcerpt.value.trim() || autoExcerpt(body);
-    var tags = parseTags(ui.pTags.value);
+    var tags = mergePickedTags(parseTags(ui.pTags.value), pickedQuickNames());
 
     for (var i = 0; i < picked.length; i++) {
       if (picked[i].file.size > MAX_FILE) {
@@ -1017,6 +1081,7 @@
       ui.formOk.innerHTML = '올렸습니다. GitHub Pages 반영까지 보통 30초~1분(캐시에 따라 몇 분) 걸립니다. <a href="./?t=' + Date.now() + '" target="_blank" rel="noopener">지금 사이트에서 확인</a>';
       setStatus(ui.formStatus, "", "");
       ui.postForm.reset();
+      clearPickedQuick();
       ui.pDate.value = todayLocal();
       picked = [];
       renderFiles();
