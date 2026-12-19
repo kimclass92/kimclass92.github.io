@@ -368,12 +368,15 @@
       <label for="pTags">태그 <span class="opt">— 쉼표로 구분</span></label>
       <input id="pTags" type="text" placeholder="가을, 과학, 만 5세">
 
-      <label>시기별 <span class="opt">— 해당하는 것을 여러 개 고르세요. 빠른 필터 ‘시기별’에 자동으로 들어갑니다</span></label>
-      <div class="pickchips" id="pickSeason" role="group" aria-label="시기별 선택"></div>
+      <div id="quickPickWrap">
+        <label>시기별 <span class="opt">— 해당하는 것을 여러 개 고르세요. 빠른 필터 ‘시기별’에 자동으로 들어갑니다</span></label>
+        <div class="pickchips" id="pickSeason" role="group" aria-label="시기별 선택"></div>
 
-      <label>주제별 <span class="opt">— 해당하는 것을 여러 개 고르세요. 빠른 필터 ‘주제별’에 자동으로 들어갑니다</span></label>
-      <div class="pickchips" id="pickTopic" role="group" aria-label="주제별 선택"></div>
-      <p class="fine">고른 시기·주제 이름은 저장할 때 태그에 자동으로 들어갑니다. 태그 칸에 같은 이름이 이미 있으면 한 번만 저장돼요. (다시 누르면 선택이 풀립니다.)</p>
+        <label>주제별 <span class="opt">— 해당하는 것을 여러 개 고르세요. 빠른 필터 ‘주제별’에 자동으로 들어갑니다</span></label>
+        <div class="pickchips" id="pickTopic" role="group" aria-label="주제별 선택"></div>
+        <p class="fine">고른 시기·주제 이름은 저장할 때 태그에 자동으로 들어갑니다. 태그 칸에 같은 이름이 이미 있으면 한 번만 저장돼요. (다시 누르면 선택이 풀립니다.)</p>
+      </div>
+      <p class="fine" id="quickPickOff" hidden>시기별·주제별 선택은 <b>‘수업 자료’, ‘놀이 아이디어’</b> 글에만 적용됩니다. 지금 고른 분류의 글은 빠른 필터에 잡히지 않으므로 선택 칩은 저장되지 않아요.</p>
 
       <label>대표 표지 이미지 <span class="opt">— 선택. 비우면 첨부한 이미지 첫 장, 그것도 없으면 자동 표지 카드로 나옵니다</span></label>
       <div class="cover-pick">
@@ -463,7 +466,7 @@
     pCover: $("pCover"), coverName: $("coverName"),
     editorCard: $("editorCard"), postForm: $("postForm"), pCat: $("pCat"), pDate: $("pDate"),
     pTitle: $("pTitle"), pExcerpt: $("pExcerpt"), pBody: $("pBody"), pTags: $("pTags"),
-    pickSeason: $("pickSeason"), pickTopic: $("pickTopic"),
+    pickSeason: $("pickSeason"), pickTopic: $("pickTopic"), pickWrap: $("quickPickWrap"), pickOff: $("quickPickOff"),
     drop: $("drop"), pickBtn: $("pickBtn"), pFiles: $("pFiles"), fileList: $("fileList"),
     submitBtn: $("submitBtn"), formStatus: $("formStatus"), formAlert: $("formAlert"), formOk: $("formOk"),
     manageCard: $("manageCard"), adminPosts: $("adminPosts"), refreshBtn: $("refreshBtn")
@@ -591,6 +594,7 @@
       return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + "</option>";
     }).join("");
     if (cfg.categories.indexOf(current) !== -1) ui.pCat.value = current;
+    syncPickVisibility();
   }
 
   function renderCfgInputs() {
@@ -952,6 +956,19 @@
   /* ── 시기별·주제별 선택 칩: index.html QUICK_FILTERS와 같은 이름 ── */
   var QUICK_SEASON = ["새학기", "기본생활습관", "안전", "수료·졸업", "환경의날", "국경일", "크리스마스", "짜투리시간"];
   var QUICK_TOPIC = ["유치원과 친구", "나와 가족", "감정/마음", "동식물", "우리동네", "교통기관", "탐험(공룡·우주)", "우리나라", "세계여러나라", "숫자", "한글", "사계절"];
+  /* 시기별·주제별 칩은 ‘수업 자료’·‘놀이 아이디어’ 글에만 적용된다 */
+  function isPickCategory(name) {
+    var raw = String(name || "").trim();
+    var alias = { "수업자료": "수업 자료", "자료": "수업 자료", "놀이아이디어": "놀이 아이디어", "놀이": "놀이 아이디어" };
+    raw = alias[raw] || raw;
+    return raw === "수업 자료" || raw === "놀이 아이디어";
+  }
+  function syncPickVisibility() {
+    var on = isPickCategory(ui.pCat && ui.pCat.value);
+    if (ui.pickWrap) ui.pickWrap.hidden = !on;
+    if (ui.pickOff) ui.pickOff.hidden = on;
+    if (!on) clearPickedQuick();
+  }
   function pickChipHTML(name) {
     return '<button class="pickchip" type="button" data-pick="' + escapeHtml(name) + '" aria-pressed="false">' + escapeHtml(name) + "</button>";
   }
@@ -978,6 +995,8 @@
     });
   });
   renderPickChips();
+  if (ui.pCat) ui.pCat.addEventListener("change", syncPickVisibility);
+  syncPickVisibility();
 
   function parseTags(v) {
     return String(v || "").split(/[,，]/).map(function (t) { return t.trim().replace(/^#/, ""); })
@@ -1006,7 +1025,8 @@
     var date = ui.pDate.value || todayLocal();
     var body = ui.pBody.value.trim();
     var excerpt = ui.pExcerpt.value.trim() || autoExcerpt(body);
-    var tags = mergePickedTags(parseTags(ui.pTags.value), pickedQuickNames());
+    var quickNames = isPickCategory(category) ? pickedQuickNames() : [];
+    var tags = mergePickedTags(parseTags(ui.pTags.value), quickNames);
 
     for (var i = 0; i < picked.length; i++) {
       if (picked[i].file.size > MAX_FILE) {
@@ -1082,6 +1102,7 @@
       setStatus(ui.formStatus, "", "");
       ui.postForm.reset();
       clearPickedQuick();
+      syncPickVisibility();
       ui.pDate.value = todayLocal();
       picked = [];
       renderFiles();
