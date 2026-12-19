@@ -218,6 +218,7 @@
 
   /* ── 섹션 ── */
   .sec{margin-bottom:44px}
+  .sec.catsec{padding-top:30px; border-top:1px solid var(--line)}
   .sec-head{
     display:flex; align-items:center; gap:10px;
     margin-bottom:16px;
@@ -698,6 +699,7 @@
           </div>
           <div class="grid" id="latestGrid"></div>
         </section>
+        <div id="catSections"></div>
       </div>
 
       <div id="resultView" hidden>
@@ -811,7 +813,7 @@
 
   var el = {};
   ["bannerTitle","bannerSubtitle","mCount","mUpdated","mFiles","catnav","homeView","latestSec","latestGrid","latestCount",
-   "resultView","resultTitle","resultCount","resultGrid","resultBack","emptyAll","noResult",
+   "catSections","resultView","resultTitle","resultCount","resultGrid","resultBack","emptyAll","noResult",
    "sideList","sideTotal",
    "q","q2","mSearchBtn","mSearch","searchForm",
    "modal","mCat","mDate","mTitle","mCover","mCoverImg","mBody","mLinks","mAttach","mFileList","mTags","mClose","main"
@@ -819,6 +821,7 @@
 
   var ICON_CLIP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5 12.3 19.2a5 5 0 0 1-7.1-7.1l8-8a3.3 3.3 0 0 1 4.7 4.7l-8 8a1.7 1.7 0 0 1-2.4-2.4l7.4-7.4"></path></svg>';
   var ICON_DOWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"></path><path d="m7 11 5 5 5-5"></path><path d="M5 20h14"></path></svg>';
+  var ICON_CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>';
   var ICON_EXT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5"></path><path d="M19 5 11 13"></path><path d="M19 13.5V18a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18V7a1.5 1.5 0 0 1 1.5-1.5H10"></path></svg>';
 
   function on(node, ev, fn) { if (node) node.addEventListener(ev, fn); }
@@ -1041,12 +1044,36 @@
     el.mUpdated.textContent = latest ? "최근 업데이트 " + fmtDate(latest) : "최근 업데이트 —";
   }
 
+  function sectionHTML(cat, items, shown) {
+    return '<section class="sec catsec">' +
+      '<div class="sec-head"><h2>' + esc(cat) + '</h2><span class="sec-count">' + items.length + "개</span>" +
+      '<button class="more" type="button" data-cat="' + esc(cat) + '">전체 보기' + ICON_CHEV + "</button>" +
+      "</div>" +
+      '<div class="grid">' + shown.map(cardHTML).join("") + "</div></section>";
+  }
+
   function renderHome() {
     var all = sorted();
-    el.latestSec.hidden = all.length === 0;
-    el.latestCount.textContent = all.length ? "전체 " + all.length + "개" : "";
-    el.latestGrid.innerHTML = all.map(cardHTML).join("");
-    bindCards(el.latestGrid, all);
+    var latest = all.slice(0, 5);
+    el.latestSec.hidden = latest.length === 0;
+    el.latestCount.textContent = latest.length ? "최신 " + latest.length + "개" : "";
+    el.latestGrid.innerHTML = latest.map(cardHTML).join("");
+    bindCards(el.latestGrid, latest);
+
+    var c = counts();
+    var groups = [];
+    categoryList().forEach(function (cat) {
+      if (!c[cat]) return;
+      var items = all.filter(function (p) { return catOf(p) === cat; });
+      groups.push({ cat: cat, items: items, shown: items.slice(0, 5) });
+    });
+
+    el.catSections.innerHTML = groups.map(function (g) {
+      return sectionHTML(g.cat, g.items, g.shown);
+    }).join("");
+
+    var grids = el.catSections.querySelectorAll(".grid");
+    groups.forEach(function (g, i) { bindCards(grids[i], g.shown); });
   }
 
   function renderResult() {
@@ -1178,6 +1205,12 @@
 
   on(el.sideList, "click", function (e) {
     var btn = e.target.closest("button[data-cat]");
+    if (!btn) return;
+    setCategory(btn.dataset.cat);
+  });
+
+  on(el.catSections, "click", function (e) {
+    var btn = e.target.closest("button.more");
     if (!btn) return;
     setCategory(btn.dataset.cat);
   });
