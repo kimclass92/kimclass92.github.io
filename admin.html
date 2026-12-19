@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>김교실 · 관리</title>
+<title>김교실</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234F46E5'/%3E%3Cpath d='M21 23h22v6H27v12h-6z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="favicon-180.png">
 <style>
   :root{
     --bg:#FFFFFF;
@@ -56,7 +58,9 @@
     border-bottom:1px solid var(--line);
   }
   .nav-inner{max-width:820px; margin:0 auto; padding:0 24px; height:var(--nav-h); display:flex; align-items:center; gap:12px}
-  .wordmark{display:inline-flex; align-items:baseline; gap:1px; font-size:18px; font-weight:700; letter-spacing:-0.035em; color:var(--ink); text-decoration:none}
+  .wordmark{display:inline-flex; align-items:center; gap:7px; font-size:18px; font-weight:700; letter-spacing:-0.035em; color:var(--ink); text-decoration:none}
+  .wordmark .wm-mark{width:26px; height:26px; flex:0 0 auto; display:block; border-radius:7px; box-shadow:0 2px 5px rgba(79,70,229,.2)}
+  .wordmark .wm-text{display:inline-flex; align-items:baseline; line-height:1}
   .wordmark .dot{color:var(--accent)}
   .nav-tag{
     padding:2px 7px; border:1px solid var(--accent-line); border-radius:6px;
@@ -237,7 +241,7 @@
 
 <header class="nav">
   <div class="nav-inner">
-    <a class="wordmark" href="./">김교실<span class="dot">.</span></a>
+    <a class="wordmark" href="./"><img class="wm-mark" src="files/logo-kimclass.svg" alt="" width="26" height="26"><span class="wm-text">김교실<span class="dot">.</span></span></a>
     <span class="nav-tag">관리</span>
     <a class="nav-back" href="./index.html">
       사이트로
@@ -397,8 +401,8 @@
 
   var DEFAULT_CONFIG = {
     title: "김교실",
-    subtitle: "수업 자료와 놀이 아이디어, 교실 이야기를 기록하고 나누는 아카이브",
-    bannerTitle: "김교실 · 유치원 수업 자료와 놀이 아이디어 아카이브",
+    subtitle: "유치원 수업 자료와 놀이 아이디어 아카이브",
+    bannerTitle: "김교실",
     bannerSubtitle: "내일 수업에 바로 쓰는 활동지와 놀이 아이디어를 모아 둡니다.",
     categories: ["공지·안내", "수업 자료", "놀이 아이디어", "교육정보", "수다방"]
   };
