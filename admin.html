@@ -690,7 +690,7 @@
 
   /* ── 카드 상단 고정(📌) 배지 ── */
   .pin-badge{
-    position:absolute; top:8px; left:8px; z-index:3;
+    position:absolute; bottom:8px; left:8px; z-index:3;
     display:inline-flex; align-items:center; gap:3px;
     height:24px; padding:0 9px;
     border:1px solid #F5D97A; border-radius:999px;
@@ -701,7 +701,6 @@
     -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
     transition:transform .2s cubic-bezier(.2,.7,.3,1);
   }
-  .pcard:hover .pin-badge{transform:translateY(-3px)}
 
   /* ── 에디터 상단 고정 토글 ── */
   .editor-body label.pin-toggle{
@@ -825,7 +824,7 @@
     .file .dl span{display:none}
     .card-like{top:6px; right:6px; height:26px; min-width:26px; padding:0 7px; font-size:11px}
     .card-like svg{width:13px; height:13px}
-    .pin-badge{top:6px; left:6px; height:21px; padding:0 7px; font-size:10px}
+    .pin-badge{bottom:6px; left:6px; height:21px; padding:0 7px; font-size:10px}
     .post-actions{gap:8px; margin-top:20px; padding-top:18px}
     .likebtn, .sharebtn{height:40px; padding:0 14px 0 12px; font-size:13px}
     .toast{bottom:20px; font-size:13px; padding:11px 18px}
@@ -2445,8 +2444,7 @@
       "</div>";
     var pinHTML = isPinned(p) ? '<span class="pin-badge" title="상단 고정">📌 고정</span>' : "";
     return '<article class="pcard" data-i="' + i + '">' +
-      '<span class="thumb" aria-hidden="true">' + inner + "</span>" +
-      pinHTML +
+      '<span class="thumb" aria-hidden="true">' + inner + pinHTML + "</span>" +
       adminHTML +
       '<a class="pcard-link" href="./?post=' + encodeURIComponent(postId(p)) + '" data-i="' + i + '">' +
         '<span class="ptitle">' + esc(p.title || "제목 없음") + "</span>" +
