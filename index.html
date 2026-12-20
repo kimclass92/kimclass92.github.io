@@ -763,6 +763,21 @@
   .card-like .cl-count[hidden]{display:none}
   @keyframes heartPop{0%{transform:scale(1)} 45%{transform:scale(1.35)} 100%{transform:scale(1)}}
 
+  /* ── 카드 상단 고정(📌) 배지 ── */
+  .pin-badge{
+    position:absolute; top:8px; left:8px; z-index:2;
+    display:inline-flex; align-items:center; gap:3px;
+    height:24px; padding:0 9px;
+    border:1px solid #F5D97A; border-radius:999px;
+    background:rgba(255,249,219,.95); color:#8A5A00;
+    font-size:11px; font-weight:800; line-height:1; letter-spacing:-0.01em;
+    white-space:nowrap; pointer-events:none;
+    box-shadow:0 1px 4px rgba(138,90,0,.14);
+    -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+    transition:transform .2s cubic-bezier(.2,.7,.3,1);
+  }
+  .pcard:hover .pin-badge{transform:translateY(-3px)}
+
   /* ── 글 모달 하단: 좋아요 · 공유 ── */
   .post-actions{
     display:flex; flex-wrap:wrap; align-items:center; gap:10px;
@@ -876,6 +891,7 @@
     .file .dl span{display:none}
     .card-like{top:6px; right:6px; height:26px; min-width:26px; padding:0 7px; font-size:11px}
     .card-like svg{width:13px; height:13px}
+    .pin-badge{top:6px; left:6px; height:21px; padding:0 7px; font-size:10px}
     .post-actions{gap:8px; margin-top:20px; padding-top:18px}
     .likebtn, .sharebtn{height:40px; padding:0 14px 0 12px; font-size:13px}
     .toast{bottom:20px; font-size:13px; padding:11px 18px}
@@ -1661,8 +1677,13 @@
     return null;
   }
 
+  /* 상단 고정(pinned: true) 글은 날짜와 관계없이 항상 맨 앞에 둔다 */
+  function isPinned(p) { return !!(p && (p.pinned === true || p.pinned === "true")); }
+
   function sorted() {
     return posts.slice().sort(function (a, b) {
+      var pa = isPinned(a) ? 0 : 1, pb = isPinned(b) ? 0 : 1;
+      if (pa !== pb) return pa - pb;
       var da = String(a.date || ""), db = String(b.date || "");
       return da < db ? 1 : da > db ? -1 : 0;
     });
@@ -1709,8 +1730,10 @@
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4s-7.6-4.5-7.6-10.2A4.6 4.6 0 0 1 12 7.3a4.6 4.6 0 0 1 7.6 2.9C19.6 15.9 12 20.4 12 20.4Z"></path></svg>' +
       '<span class="cl-count"' + (count == null || (!liked && count === 0) ? " hidden" : "") + ">" + (count == null ? "" : fmtNum(count)) + "</span>" +
       "</button>";
+    var pinHTML = isPinned(p) ? '<span class="pin-badge" title="상단 고정">📌 고정</span>' : "";
     return '<article class="pcard" data-i="' + i + '">' +
       '<span class="thumb" aria-hidden="true">' + inner + "</span>" +
+      pinHTML +
       likeHTML +
       '<a class="pcard-link" href="?post=' + encodeURIComponent(id) + '" data-i="' + i + '">' +
         '<span class="ptitle">' + esc(p.title || "제목 없음") + "</span>" +

@@ -688,6 +688,36 @@
   .card-like .cl-count[hidden]{display:none}
   @keyframes heartPop{0%{transform:scale(1)} 45%{transform:scale(1.35)} 100%{transform:scale(1)}}
 
+  /* ── 카드 상단 고정(📌) 배지 ── */
+  .pin-badge{
+    position:absolute; top:8px; left:8px; z-index:3;
+    display:inline-flex; align-items:center; gap:3px;
+    height:24px; padding:0 9px;
+    border:1px solid #F5D97A; border-radius:999px;
+    background:rgba(255,249,219,.95); color:#8A5A00;
+    font-size:11px; font-weight:800; line-height:1; letter-spacing:-0.01em;
+    white-space:nowrap; pointer-events:none;
+    box-shadow:0 1px 4px rgba(138,90,0,.14);
+    -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+    transition:transform .2s cubic-bezier(.2,.7,.3,1);
+  }
+  .pcard:hover .pin-badge{transform:translateY(-3px)}
+
+  /* ── 에디터 상단 고정 토글 ── */
+  .editor-body label.pin-toggle{
+    display:flex; align-items:center; gap:10px;
+    margin:16px 0 0; padding:11px 13px;
+    border:1px solid var(--line); border-radius:11px;
+    background:#FFFDF4; cursor:pointer;
+    font-size:13px; font-weight:700; color:var(--ink-2); letter-spacing:-0.01em;
+  }
+  .editor-body label.pin-toggle:hover{border-color:#EBD285; background:#FFF9DF}
+  .editor-body label.pin-toggle input[type="checkbox"]{
+    width:18px; height:18px; flex:0 0 auto; margin:0;
+    accent-color:#D99B00; cursor:pointer;
+  }
+  .editor-body label.pin-toggle .opt{display:inline; margin:0; font-size:12px}
+
   /* ── 글 모달 하단: 좋아요 · 공유 ── */
   .post-actions{
     display:flex; flex-wrap:wrap; align-items:center; gap:10px;
@@ -795,6 +825,7 @@
     .file .dl span{display:none}
     .card-like{top:6px; right:6px; height:26px; min-width:26px; padding:0 7px; font-size:11px}
     .card-like svg{width:13px; height:13px}
+    .pin-badge{top:6px; left:6px; height:21px; padding:0 7px; font-size:10px}
     .post-actions{gap:8px; margin-top:20px; padding-top:18px}
     .likebtn, .sharebtn{height:40px; padding:0 14px 0 12px; font-size:13px}
     .toast{bottom:20px; font-size:13px; padding:11px 18px}
@@ -1449,6 +1480,11 @@
           </div>
         </div>
 
+        <label class="pin-toggle" for="pPinned">
+          <input id="pPinned" type="checkbox">
+          <span>📌 상단 고정 <span class="opt">— 체크하면 ‘전체’ 탭과 해당 분류 탭 맨 앞에 먼저 보여요</span></span>
+        </label>
+
         <label for="pTitle">제목</label>
         <input id="pTitle" type="text" maxlength="120" placeholder="예: 가을 관찰 활동지">
 
@@ -1720,7 +1756,7 @@
     "catnav", "homeView", "latestSec", "latestGrid", "latestCount", "catSections", "resultView", "resultTitle", "resultCount", "resultGrid", "resultBack", "emptyAll", "noResult",
     "sideList", "sideTotal", "main", "toast",
     "postModal", "mCat", "mDate", "mTitle", "mClose", "mCover", "mCoverImg", "mBody", "mPreviews", "mLinks", "mAttach", "mFileList", "mTags", "mEdit", "mDelete",
-    "editorModal", "editorBadge", "editorTitle", "editorSub", "editorClose", "postForm", "pCat", "pDate", "pTitle", "pExcerpt", "pBody",
+    "editorModal", "editorBadge", "editorTitle", "editorSub", "editorClose", "postForm", "pCat", "pDate", "pPinned", "pTitle", "pExcerpt", "pBody",
     "tabWrite", "tabPreview", "bodyToolbar", "bodyPreview", "pBodyImg", "pTags", "quickPickWrap", "pickSeason", "pickTopic", "quickPickOff",
     "coverPreview", "coverPickBtn", "coverClearBtn", "coverName", "pCover", "editExistingFiles", "drop", "pickBtn", "pFiles", "fileList",
     "previewList", "previewAddBtn", "pPreviews", "linkList", "addLinkBtn", "submitBtn", "cancelEditBtn", "formStatus", "formAlert", "formOk",
@@ -1963,8 +1999,13 @@
     }
     return null;
   }
+  /* 상단 고정(pinned: true) 글은 날짜와 관계없이 항상 맨 앞에 둔다 */
+  function isPinned(p) { return !!(p && (p.pinned === true || p.pinned === "true")); }
+
   function sorted() {
     return posts.slice().sort(function (a, b) {
+      var pa = isPinned(a) ? 0 : 1, pb = isPinned(b) ? 0 : 1;
+      if (pa !== pb) return pa - pb;
       var da = String(a.date || ""), db = String(b.date || "");
       return da < db ? 1 : da > db ? -1 : 0;
     });
@@ -2402,8 +2443,10 @@
       '<button class="ca-edit" type="button" data-edit-card="' + i + '" title="이 글 수정" aria-label="수정">' + ICON_PENCIL + "수정</button>" +
       '<button class="ca-del" type="button" data-del-card="' + i + '" title="이 글 삭제" aria-label="삭제">' + ICON_TRASH + "삭제</button>" +
       "</div>";
+    var pinHTML = isPinned(p) ? '<span class="pin-badge" title="상단 고정">📌 고정</span>' : "";
     return '<article class="pcard" data-i="' + i + '">' +
       '<span class="thumb" aria-hidden="true">' + inner + "</span>" +
+      pinHTML +
       adminHTML +
       '<a class="pcard-link" href="./?post=' + encodeURIComponent(postId(p)) + '" data-i="' + i + '">' +
         '<span class="ptitle">' + esc(p.title || "제목 없음") + "</span>" +
@@ -2768,7 +2811,7 @@
 
   function snapshotEditor() {
     return JSON.stringify({
-      t: ui.pTitle.value, e: ui.pExcerpt.value, b: ui.pBody.value, g: ui.pTags.value, c: ui.pCat.value, d: ui.pDate.value,
+      t: ui.pTitle.value, e: ui.pExcerpt.value, b: ui.pBody.value, g: ui.pTags.value, c: ui.pCat.value, d: ui.pDate.value, pin: ui.pPinned.checked ? 1 : 0,
       q: pickedQuickNames(), p: picked.map(function (x) { return x.name; }),
       cov: coverFile ? coverFile.name : "", rem: edCoverRemoved,
       np: newPreviews.map(function (x) { return x.name; }),
@@ -2785,6 +2828,7 @@
     editing = null;
     setCatSelect(config.categories[0] || "");
     ui.pDate.value = todayLocal();
+    ui.pPinned.checked = false;
     ui.pTitle.value = "";
     ui.pExcerpt.value = "";
     ui.pBody.value = "";
@@ -2825,6 +2869,7 @@
     editing.lastPick = isPickCategory(ui.pCat.value);
     var dateStr = String(orig.date || "");
     ui.pDate.value = /^\d{4}-\d{2}-\d{2}/.test(dateStr) ? dateStr.slice(0, 10) : todayLocal();
+    ui.pPinned.checked = isPinned(orig);
     ui.pTitle.value = orig.title || "";
     ui.pExcerpt.value = orig.excerpt || "";
     ui.pBody.value = orig.body || "";
@@ -3368,6 +3413,7 @@
     var quickNames = isPickCategory(category) ? pickedQuickNames() : [];
     var quickIds = quickIdsFromNames(quickNames);
     var tags = mergePickedTags(parseTags(ui.pTags.value), quickNames);
+    var pinned = !!ui.pPinned.checked;
 
     var linksClean = edLinks.map(function (l) {
       return { label: String(l.label || "").trim(), url: String(l.url || "").trim() };
@@ -3493,6 +3539,7 @@
         updated.tags = tags;
         /* 시기별·주제별 칩 상태를 그대로 저장 — 본문 낱말과 상관없이 이 칩에만 보이게 한다 */
         updated.quick = quickIds;
+        if (pinned) updated.pinned = true; else delete updated.pinned;
         updated.files = edFilesExisting.concat(uploadedFiles);
         if (uploadedCoverPath) {
           var keys = ["thumbnail", "cover", "image"].filter(function (key) { return Object.prototype.hasOwnProperty.call(updated, key); });
@@ -3509,6 +3556,7 @@
         list[targetIdx] = updated;
       } else {
         updated = { title: title, category: category, date: date, excerpt: excerpt, body: body, tags: tags, quick: quickIds, files: uploadedFiles };
+        if (pinned) updated.pinned = true;
         if (uploadedCoverPath) updated.cover = uploadedCoverPath;
         var finalNewPrev = newPreviews.map(function (n3) { return n3.path; }).filter(Boolean);
         if (finalNewPrev.length) updated.previews = finalNewPrev;
