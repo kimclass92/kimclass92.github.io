@@ -495,6 +495,8 @@
   .spine.len-l .spine-title{font-size:11.5px; line-height:1.08}
   .spine.len-xl .spine-title{font-size:9.5px; line-height:1.05}
   .spine.len-xl .spine-title .v-gap{flex-basis:.2em; height:.2em}
+  .spine-title.two-col{flex-direction:row; gap:2px; align-items:flex-start; justify-content:center}
+  .spine-title .v-col{display:flex; flex-direction:column; align-items:center; flex:0 0 auto}
   .shelf-empty .se-short{display:none}
 
   .shelf-empty{
@@ -1066,7 +1068,7 @@
       <div class="book-meta">
         <span class="loc" id="bmLoc">📍 1층 · 1번 칸</span>
         <h2 id="bmTitle"></h2>
-        <p class="byline"><span id="bmAuthor"></span> 글·그림</p>
+        <p class="byline"><span id="bmAuthor"></span><span id="bmAuthorRole"> 글·그림</span></p>
         <p class="publine"><span id="bmPublisher"></span><span id="bmPublished"></span></p>
         <div class="book-actions">
           <a class="yes24" id="bmYes24" href="#" target="_blank" rel="noopener noreferrer">
@@ -1154,6 +1156,7 @@
     loc: document.getElementById("bmLoc"),
     title: document.getElementById("bmTitle"),
     author: document.getElementById("bmAuthor"),
+    authorRole: document.getElementById("bmAuthorRole"),
     publisher: document.getElementById("bmPublisher"),
     published: document.getElementById("bmPublished"),
     yes24: document.getElementById("bmYes24"),
@@ -1192,6 +1195,40 @@
     if (key && PALETTE[key]) return PALETTE[key];
     var seed = (book && (book.id || book.title)) || String(idx);
     return PALETTE[ORDER[hashStr(String(seed)) % ORDER.length]];
+  }
+
+  /* 긴 제목은 책등 폭 안에서 두 줄(세로 두 칸)로 나누어 담는다 */
+  function splitTitleColumns(title) {
+    var words = String(title || "").trim().split(/\s+/).filter(Boolean);
+    if (words.length <= 1) {
+      var chars = Array.from(words[0] || "");
+      var half = Math.ceil(chars.length / 2);
+      return [chars.slice(0, half).join(""), chars.slice(half).join("")];
+    }
+    var best = null;
+    for (var cut = 1; cut < words.length; cut++) {
+      var left = words.slice(0, cut);
+      var right = words.slice(cut);
+      var lw = left.join("").length + 0.2 * (left.length - 1);
+      var rw = right.join("").length + 0.2 * (right.length - 1);
+      var score = Math.max(lw, rw);
+      if (!best || score < best.score) best = { cut: cut, score: score };
+    }
+    return [words.slice(0, best.cut).join(" "), words.slice(best.cut).join(" ")];
+  }
+
+  function appendSpineChars(parent, text) {
+    Array.from(String(text || "")).forEach(function (ch) {
+      var s = document.createElement("span");
+      if (/\s/.test(ch)) {
+        s.className = "v-gap";
+        s.setAttribute("aria-hidden", "true");
+      } else {
+        s.className = "v-ch";
+        s.textContent = ch;
+      }
+      parent.appendChild(s);
+    });
   }
 
   /* ── 건물 그리기 ── */
@@ -1325,17 +1362,17 @@
 
           var t = document.createElement("span");
           t.className = "spine-title";
-          Array.from(String(book.title || "")).forEach(function (ch) {
-            var s = document.createElement("span");
-            if (/\s/.test(ch)) {
-              s.className = "v-gap";
-              s.setAttribute("aria-hidden", "true");
-            } else {
-              s.className = "v-ch";
-              s.textContent = ch;
-            }
-            t.appendChild(s);
-          });
+          if (len >= 12) {
+            t.classList.add("two-col");
+            splitTitleColumns(book.title).forEach(function (part) {
+              var col = document.createElement("span");
+              col.className = "v-col";
+              appendSpineChars(col, part);
+              t.appendChild(col);
+            });
+          } else {
+            appendSpineChars(t, book.title);
+          }
           btn.appendChild(t);
 
           btn.addEventListener("click", function () { onSpineClick(btn, idx); });
@@ -1402,7 +1439,14 @@
 
     el.loc.textContent = "📍 " + floor + "층 · " + slot + "번 칸";
     el.title.textContent = book.title || "제목 없는 그림책";
-    setText(el.author, book.author, "지은이 미상");
+    var credit = String(book.credit || "").trim();
+    if (credit) {
+      el.author.textContent = credit;
+      if (el.authorRole) el.authorRole.textContent = "";
+    } else {
+      setText(el.author, book.author, "지은이 미상");
+      if (el.authorRole) el.authorRole.textContent = " 글·그림";
+    }
     setText(el.publisher, book.publisher, "");
     var pubDate = fmtDate(book.published);
     el.published.textContent = pubDate ? " · " + pubDate : "";
