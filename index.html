@@ -732,6 +732,15 @@
   .file .size{display:block; margin-top:1px; color:var(--ink-4); font-size:11.5px; font-variant-numeric:tabular-nums}
   .file .dl{flex:0 0 auto; display:inline-flex; align-items:center; gap:5px; color:var(--accent); font-size:12.5px; font-weight:700; white-space:nowrap}
   .file .dl svg{width:13px; height:13px; stroke:currentColor; fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
+  /* ── MP3 등 오디오 첨부: 미리듣기 플레이어 + 다운로드 ── */
+  .audio-item{display:grid; gap:8px}
+  .audio-item .file{cursor:default}
+  .audio-item .file:hover{border-color:var(--line); background:#fff; box-shadow:none}
+  .audio-item .ic{background:#FFE9E1; color:#D2552E}
+  .audio-item .file:hover .ic{background:#FFE9E1; color:#D2552E}
+  .file a.dl{text-decoration:none}
+  .file a.dl:hover{text-decoration:underline}
+  .audio-item audio{display:block; width:100%; height:44px; accent-color:var(--accent)}
   .tags{display:flex; flex-wrap:wrap; gap:6px; margin-top:20px}
   .tag{
     padding:3px 8px; border-radius:6px;
@@ -889,6 +898,7 @@
     .sheet-cover img{max-height:260px}
     .quicklink{padding:11px 18px; font-size:14px}
     .file .dl span{display:none}
+    .audio-item .file .dl span{display:inline}
     .card-like{top:6px; right:6px; height:26px; min-width:26px; padding:0 7px; font-size:11px}
     .card-like svg{width:13px; height:13px}
     .pin-badge{bottom:6px; left:6px; height:21px; padding:0 7px; font-size:10px}
@@ -1158,6 +1168,7 @@
   };
 
   var IMG_RE = /\.(png|jpe?g|gif|webp|avif|svg)$/i;
+  var AUDIO_RE = /\.(mp3|wav|m4a|ogg|aac|flac)$/i;
   var posts = [];
   var activeCat = "전체";
   var query = "";
@@ -1627,6 +1638,7 @@
   }
 
   function isImage(path) { return IMG_RE.test(String(path || "").split("?")[0]); }
+  function isAudio(path) { return AUDIO_RE.test(String(path || "").split("?")[0]); }
 
   function linksOf(p) {
     var out = [], seen = {};
@@ -2112,7 +2124,19 @@
       var ic = isImage(f.path)
         ? '<img src="' + esc(encodeURI(f.path)) + '" alt="">'
         : esc(extLabel(f.path));
-      return '<a class="file" href="' + esc(encodeURI(f.path)) + '" download>' +
+      var href = esc(encodeURI(f.path));
+      if (isAudio(f.path)) {
+        return '<div class="audio-item">' +
+          '<div class="file">' +
+            '<span class="ic">' + ic + "</span>" +
+            '<span class="info"><span class="name">' + esc(f.name) + "</span>" +
+            (size ? '<span class="size">' + esc(size) + "</span>" : "") + "</span>" +
+            '<a class="dl" href="' + href + '" download>' + ICON_DOWN + "<span>MP3 다운로드</span></a>" +
+          "</div>" +
+          '<audio controls preload="metadata" src="' + href + '"></audio>' +
+        "</div>";
+      }
+      return '<a class="file" href="' + href + '" download>' +
         '<span class="ic">' + ic + "</span>" +
         '<span class="info"><span class="name">' + esc(f.name) + "</span>" +
         (size ? '<span class="size">' + esc(size) + "</span>" : "") + "</span>" +
@@ -2131,6 +2155,10 @@
   }
 
   function closeModal() {
+    if (el.mFileList) {
+      var auds = el.mFileList.querySelectorAll("audio");
+      for (var ai = 0; ai < auds.length; ai++) auds[ai].pause();
+    }
     el.modal.hidden = true;
     document.body.classList.remove("locked");
     currentPost = null;

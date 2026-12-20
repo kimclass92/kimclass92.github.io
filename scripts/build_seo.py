@@ -50,6 +50,7 @@ PID_RE = re.compile(r"^[A-Za-z0-9_.-]{3,64}$")
 TAG_MARKER_RE = re.compile(r"[■◆●▶▷◦•]")
 # 본문 중간 이미지: ![alt](경로 또는 주소) 한 줄 전체
 IMG_LINE_RE = re.compile(r'^\s*!\[([^\]]*)\]\(\s*([^\s)]+)\s*\)\s*$')
+AUDIO_RE = re.compile(r'\.(mp3|wav|m4a|ogg|aac|flac)$', re.I)
 MD_LINK_RE = re.compile(r'\[([^\]\n]+)\]\((https?://[^\s)]+)\)')
 
 
@@ -218,6 +219,10 @@ def files_of(p):
                 "size": f.get("size") or 0,
             })
     return out
+
+
+def is_audio(path):
+    return bool(AUDIO_RE.search(str(path or "").split("?")[0]))
 
 
 def links_of(p):
@@ -461,9 +466,20 @@ def build_page(p, pid):
         items = []
         for f in files:
             size = fmt_size(f["size"])
-            items.append('<li><a href="%s" download>%s%s</a></li>' % (
-                esc(site_path(f["path"])), esc(f["name"]),
-                ('<span class="fsize">%s</span>' % esc(size)) if size else ""))
+            url = site_path(f["path"])
+            if is_audio(f["path"]):
+                items.append(
+                    '<li class="audio-item">'
+                    '<div class="audio-row"><span class="audio-name">%s%s</span>'
+                    '<a class="audio-dl" href="%s" download>MP3 다운로드</a></div>'
+                    '<audio controls preload="metadata" src="%s"></audio>'
+                    '</li>' % (esc(f["name"]),
+                               ('<span class="fsize">%s</span>' % esc(size)) if size else "",
+                               esc(url), esc(url)))
+            else:
+                items.append('<li><a href="%s" download>%s%s</a></li>' % (
+                    esc(url), esc(f["name"]),
+                    ('<span class="fsize">%s</span>' % esc(size)) if size else ""))
         rows.append('<section class="attachments" aria-labelledby="files-title"><h2 id="files-title">첨부 자료</h2><ul class="filelist">%s</ul></section>' % "".join(items))
 
     rows.append('<div class="cta-row"><a class="home-btn big" href="%s">김교실 홈에서 보기</a>'
@@ -527,6 +543,13 @@ section h2::before{content:"";width:8px;height:8px;border-radius:999px;backgroun
 .filelist a span{flex:1;min-width:0;font-weight:600;font-size:14.5px;overflow-wrap:anywhere}
 .fsize{flex:0 0 auto !important;font-weight:500 !important;font-size:12.5px !important;color:var(--ink-4);white-space:nowrap}
 .filelist b{font-size:12.5px;font-weight:700;color:var(--accent);white-space:nowrap}
+.filelist .audio-item{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.audio-row{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin-bottom:10px}
+.audio-name{min-width:0;font-weight:700;font-size:14.5px;overflow-wrap:anywhere}
+.audio-name .fsize{margin-left:8px}
+.filelist .audio-dl{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;padding:8px 12px;border:1px solid transparent;border-radius:10px;background:var(--accent);color:#fff;font-size:13px;font-weight:700;white-space:nowrap}
+.filelist .audio-dl:hover{background:var(--accent-2);border-color:transparent}
+.audio-item audio{display:block;width:100%;height:46px;accent-color:var(--accent)}
 .cta-row{margin-top:36px;text-align:center;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .home-btn.big{height:48px;padding:0 26px;font-size:15.5px;border-radius:12px}
 .kakao-cta{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:48px;padding:0 22px;border-radius:12px;background:#FEE500;color:#3C1E1E;border:1px solid rgba(60,30,30,.12);font-size:15px;font-weight:800;letter-spacing:-.015em;white-space:nowrap;box-shadow:0 2px 10px rgba(60,30,30,.14);transition:background .16s ease,transform .16s ease}
