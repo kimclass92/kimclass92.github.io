@@ -29,6 +29,11 @@ SITE_NAME = "김교실"
 SITE_TAGLINE = "유치원 수업 자료 · 놀이 아이디어"
 BASE_KEYWORDS = ["김교실", "유치원 수업 자료", "누리과정"]
 DEFAULT_OG_IMAGE = SITE + "/files/og-kimclass.png"
+KAKAO_CHANNEL = "https://pf.kakao.com/_qxlsEX"
+KAKAO_CHAT = "https://pf.kakao.com/_qxlsEX/chat"
+KAKAO_BUBBLE_SVG = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2C6.6 3.2 2.2 6.6 2.2 10.8c0 2.7 1.7 5.1 4.3 6.5-.2 1-.7 2.4-1.5 3.4-.2.3 0 .7.4.7 2-.2 3.9-1.1 5.1-1.8.5.1 1 .1 1.5.1 5.4 0 9.8-3.4 9.8-7.6S17.4 3.2 12 3.2Z" fill="#3C1E1E"/><circle cx="8" cy="10.8" r="1.15" fill="#FEE500"/><circle cx="12" cy="10.8" r="1.15" fill="#FEE500"/><circle cx="16" cy="10.8" r="1.15" fill="#FEE500"/></svg>')
+KAKAO_FAB_HTML = ('<a class="kakao-fab" href="%s" target="_blank" rel="noopener noreferrer" aria-label="카카오톡 채널로 1:1 문의하기 (새 창)">'
+                  '<span class="kakao-fab-ic" aria-hidden="true">%s</span><span>카톡 문의</span></a>') % (KAKAO_CHAT, KAKAO_BUBBLE_SVG)
 
 POSTS_JSON = ROOT / "posts.json"
 POSTS_DIR = ROOT / "posts"
@@ -461,10 +466,13 @@ def build_page(p, pid):
                 ('<span class="fsize">%s</span>' % esc(size)) if size else ""))
         rows.append('<section class="attachments" aria-labelledby="files-title"><h2 id="files-title">첨부 자료</h2><ul class="filelist">%s</ul></section>' % "".join(items))
 
-    rows.append('<div class="cta-row"><a class="home-btn big" href="%s">김교실 홈에서 보기</a></div>' % esc(home_url))
+    rows.append('<div class="cta-row"><a class="home-btn big" href="%s">김교실 홈에서 보기</a>'
+                '<a class="kakao-cta" href="%s" target="_blank" rel="noopener noreferrer">%s1:1 문의하기</a></div>' % (
+                    esc(home_url), esc(KAKAO_CHAT), KAKAO_BUBBLE_SVG))
     rows.append('</article>')
     rows.append('</main>')
-    rows.append('<footer class="site-foot">© 김교실</footer>')
+    rows.append('<footer class="site-foot">© 김교실 · <a href="%s" target="_blank" rel="noopener noreferrer">💬 카카오톡 1:1 문의</a></footer>' % esc(KAKAO_CHAT))
+    rows.append(KAKAO_FAB_HTML)
     rows.append('</body>')
     rows.append('</html>')
     return "\n".join(rows) + "\n"
@@ -519,15 +527,30 @@ section h2::before{content:"";width:8px;height:8px;border-radius:999px;backgroun
 .filelist a span{flex:1;min-width:0;font-weight:600;font-size:14.5px;overflow-wrap:anywhere}
 .fsize{flex:0 0 auto !important;font-weight:500 !important;font-size:12.5px !important;color:var(--ink-4);white-space:nowrap}
 .filelist b{font-size:12.5px;font-weight:700;color:var(--accent);white-space:nowrap}
-.cta-row{margin-top:36px;text-align:center}
+.cta-row{margin-top:36px;text-align:center;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .home-btn.big{height:48px;padding:0 26px;font-size:15.5px;border-radius:12px}
+.kakao-cta{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:48px;padding:0 22px;border-radius:12px;background:#FEE500;color:#3C1E1E;border:1px solid rgba(60,30,30,.12);font-size:15px;font-weight:800;letter-spacing:-.015em;white-space:nowrap;box-shadow:0 2px 10px rgba(60,30,30,.14);transition:background .16s ease,transform .16s ease}
+.kakao-cta:hover{background:#F9DE00;transform:translateY(-1px)}
+.kakao-cta svg{width:18px;height:18px;flex:0 0 auto;display:block}
+.kakao-fab{position:fixed;right:22px;bottom:22px;z-index:55;display:inline-flex;align-items:center;gap:8px;height:52px;padding:0 18px 0 13px;border-radius:999px;background:#FEE500;color:#3C1E1E;border:1px solid rgba(60,30,30,.12);box-shadow:0 10px 24px rgba(60,30,30,.20),0 2px 6px rgba(60,30,30,.12);font-size:14px;font-weight:800;letter-spacing:-.02em;line-height:1;white-space:nowrap;transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
+.kakao-fab:hover{background:#F9DE00;transform:translateY(-2px);box-shadow:0 14px 30px rgba(60,30,30,.24),0 3px 8px rgba(60,30,30,.14);color:#3C1E1E}
+.kakao-fab:active{transform:translateY(0) scale(.98)}
+.kakao-fab:focus-visible{outline:2px solid #3C1E1E;outline-offset:3px}
+.kakao-fab-ic{width:26px;height:26px;flex:0 0 auto;display:grid;place-items:center}
+.kakao-fab-ic svg{width:26px;height:26px;display:block}
 .site-foot{max-width:var(--wrap);margin:0 auto;padding:0 20px 40px;text-align:center;font-size:12.5px;color:var(--ink-4)}
+.site-foot a{color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
 @media (max-width:640px){
   body{font-size:16px}
   .logo{font-size:18px}
   .home-btn{padding:0 11px;font-size:12.5px}
   .post{padding:20px 16px;border-radius:14px}
   .content h2{font-size:18.5px}
+  .page{padding-bottom:88px}
+  .home-btn.big{padding:0 20px;font-size:14.5px}
+  .kakao-cta{height:44px;padding:0 18px;font-size:14px}
+  .kakao-fab{right:14px;bottom:calc(14px + env(safe-area-inset-bottom, 0px));height:46px;padding:0 15px 0 11px;gap:6px;font-size:13px;box-shadow:0 6px 18px rgba(60,30,30,.22),0 1px 4px rgba(60,30,30,.12)}
+  .kakao-fab-ic,.kakao-fab-ic svg{width:22px;height:22px}
 }
 """
 

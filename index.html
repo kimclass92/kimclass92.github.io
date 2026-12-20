@@ -536,6 +536,54 @@
   }
   footer .f-admin:hover{color:var(--ink-3); border-bottom-color:var(--line-strong)}
 
+  /* ── 카카오톡 채널 ── */
+  .side-card.kakao-card{
+    border-color:#F6E7A6;
+    background:linear-gradient(180deg,#FFFDF2 0%,#FFFFFF 100%);
+  }
+  .side-card.kakao-card .side-head{border-bottom-color:#FBF1C7; margin-bottom:10px}
+  .kakao-desc{
+    margin:0 0 12px;
+    color:var(--ink-3); font-size:12.5px; line-height:1.6; letter-spacing:-0.015em;
+    word-break:keep-all;
+  }
+  .kakao-actions{display:grid; gap:7px}
+  .kakao-btn{
+    display:flex; align-items:center; justify-content:center; gap:6px;
+    min-height:38px; padding:0 12px;
+    border:1px solid var(--line); border-radius:10px;
+    background:#fff; color:var(--ink-2);
+    font-size:13px; font-weight:700; letter-spacing:-0.015em; line-height:1.2;
+    transition:background .16s ease, border-color .16s ease, color .16s ease, transform .12s ease;
+  }
+  .kakao-btn:hover{background:var(--bg-soft); border-color:var(--line-strong); color:var(--ink)}
+  .kakao-btn:active{transform:scale(.98)}
+  .kakao-btn:focus-visible{outline:2px solid #3C1E1E; outline-offset:2px}
+  .kakao-btn.primary{
+    background:#FEE500; border-color:#F4D900; color:#3C1E1E;
+    box-shadow:0 2px 8px rgba(60,30,30,.10);
+  }
+  .kakao-btn.primary:hover{background:#F9DE00; border-color:#E8CF00; color:#3C1E1E}
+  .kakao-btn svg{width:16px; height:16px; flex:0 0 auto; display:block}
+
+  .kakao-fab{
+    position:fixed; right:22px; bottom:22px; z-index:55;
+    display:inline-flex; align-items:center; gap:8px;
+    height:52px; padding:0 18px 0 13px;
+    border-radius:999px;
+    background:#FEE500; color:#3C1E1E;
+    border:1px solid rgba(60,30,30,.12);
+    box-shadow:0 10px 24px rgba(60,30,30,.20), 0 2px 6px rgba(60,30,30,.12);
+    font-size:14px; font-weight:800; letter-spacing:-0.02em; line-height:1;
+    white-space:nowrap;
+    transition:transform .16s ease, box-shadow .16s ease, background .16s ease;
+  }
+  .kakao-fab:hover{background:#F9DE00; transform:translateY(-2px); box-shadow:0 14px 30px rgba(60,30,30,.24), 0 3px 8px rgba(60,30,30,.14); color:#3C1E1E}
+  .kakao-fab:active{transform:translateY(0) scale(.98)}
+  .kakao-fab:focus-visible{outline:2px solid #3C1E1E; outline-offset:3px}
+  .kakao-fab-ic{width:26px; height:26px; flex:0 0 auto; display:grid; place-items:center}
+  .kakao-fab-ic svg{width:26px; height:26px; display:block}
+
   /* ── 모달 ── */
   .modal{
     position:fixed; inset:0; z-index:70;
@@ -834,7 +882,13 @@
     .qf-chips{flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; padding-bottom:2px}
     .qf-chips::-webkit-scrollbar{display:none}
     .qf-chip{flex:0 0 auto; height:30px; padding:0 11px; font-size:12px}
-    footer{padding-bottom:40px}
+    footer{padding-bottom:74px}
+    .kakao-fab{
+      right:14px; bottom:calc(14px + env(safe-area-inset-bottom, 0px));
+      height:46px; padding:0 15px 0 11px; gap:6px; font-size:13px;
+      box-shadow:0 6px 18px rgba(60,30,30,.22), 0 1px 4px rgba(60,30,30,.12);
+    }
+    .kakao-fab-ic, .kakao-fab-ic svg{width:22px; height:22px}
   }
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
@@ -989,6 +1043,16 @@
         </div>
         <ol class="poplist" id="popList"></ol>
       </section>
+      <section class="side-card kakao-card" aria-labelledby="kakaoSideTitle">
+        <div class="side-head">
+          <h2 id="kakaoSideTitle">💬 김교실 카카오톡 채널</h2>
+        </div>
+        <p class="kakao-desc">자료에 대해 궁금한 점이나 필요한 자료가 있으면 카카오톡 채널로 편하게 보내 주세요.</p>
+        <div class="kakao-actions">
+          <a class="kakao-btn primary" href="https://pf.kakao.com/_qxlsEX/chat" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2C6.6 3.2 2.2 6.6 2.2 10.8c0 2.7 1.7 5.1 4.3 6.5-.2 1-.7 2.4-1.5 3.4-.2.3 0 .7.4.7 2-.2 3.9-1.1 5.1-1.8.5.1 1 .1 1.5.1 5.4 0 9.8-3.4 9.8-7.6S17.4 3.2 12 3.2Z" fill="#3C1E1E"/><circle cx="8" cy="10.8" r="1.15" fill="#FEE500"/><circle cx="12" cy="10.8" r="1.15" fill="#FEE500"/><circle cx="16" cy="10.8" r="1.15" fill="#FEE500"/></svg>1:1 문의하기</a>
+          <a class="kakao-btn" href="https://pf.kakao.com/_qxlsEX" target="_blank" rel="noopener noreferrer">채널 소식 보기</a>
+        </div>
+      </section>
     </aside>
   </div>
 
@@ -999,6 +1063,11 @@
     </div>
   </footer>
 </div>
+
+<a class="kakao-fab" href="https://pf.kakao.com/_qxlsEX/chat" target="_blank" rel="noopener noreferrer" aria-label="카카오톡 채널로 1:1 문의하기 (새 창)">
+  <span class="kakao-fab-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.2C6.6 3.2 2.2 6.6 2.2 10.8c0 2.7 1.7 5.1 4.3 6.5-.2 1-.7 2.4-1.5 3.4-.2.3 0 .7.4.7 2-.2 3.9-1.1 5.1-1.8.5.1 1 .1 1.5.1 5.4 0 9.8-3.4 9.8-7.6S17.4 3.2 12 3.2Z" fill="#3C1E1E"/><circle cx="8" cy="10.8" r="1.15" fill="#FEE500"/><circle cx="12" cy="10.8" r="1.15" fill="#FEE500"/><circle cx="16" cy="10.8" r="1.15" fill="#FEE500"/></svg></span>
+  <span>카톡 문의</span>
+</a>
 
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
   <div class="sheet">
