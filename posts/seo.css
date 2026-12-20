@@ -63,7 +63,8 @@ section h2::before{content:"";width:8px;height:8px;border-radius:999px;backgroun
   .home-btn{padding:0 11px;font-size:12.5px}
   .post{padding:20px 16px;border-radius:14px}
   .content h2{font-size:18.5px}
-  .page{padding-bottom:88px}
+  .page{padding-bottom:24px}
+  .site-foot{padding:0 20px 80px}
   .home-btn.big{padding:0 20px;font-size:14.5px}
   .kakao-cta{height:44px;padding:0 18px;font-size:14px}
   .kakao-fab{right:14px;bottom:calc(14px + env(safe-area-inset-bottom, 0px));height:46px;padding:0 15px 0 11px;gap:6px;font-size:13px;box-shadow:0 6px 18px rgba(60,30,30,.22),0 1px 4px rgba(60,30,30,.12)}
