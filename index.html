@@ -188,6 +188,7 @@
   .banner-meta{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:20px}
   .chip-visit svg{width:13px; height:13px; flex:0 0 auto; stroke:var(--accent); fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
   .chip-visit b{font-variant-numeric:tabular-nums}
+  .chip-visit .visit-dot{color:#94A3B8; font-weight:700; margin:0 -1px}
   .chip{
     display:inline-flex; align-items:center; gap:6px;
     display:inline-flex; align-items:center; gap:6px;
@@ -974,9 +975,9 @@
           <span class="chip"><b id="mCount">0</b>개의 자료</span>
           <span class="chip" id="mUpdated">최근 업데이트 —</span>
           <span class="chip" id="mFiles"><b>0</b>개의 첨부 파일</span>
-          <span class="chip chip-visit" id="mVisitChip" hidden title="여러분의 방문을 모두 합친 누적 방문 수예요">
+          <span class="chip chip-visit" id="mVisitChip" hidden title="오늘 방문 수와 지금까지의 전체 누적 방문 수예요">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"></path><circle cx="12" cy="12" r="2.6"></circle></svg>
-            누적 방문 <b id="mVisits">0</b>명
+            오늘 <b id="mVisitsToday">–</b>명 <span class="visit-dot" aria-hidden="true">·</span> 전체 <b id="mVisits">–</b>명
           </span>
         </div>
       </div>
@@ -1203,7 +1204,7 @@
    "quickbar","qfSeason","qfTopic","popularCard","popList",
    "q","q2","mSearchBtn","mSearch","searchForm",
    "modal","mCat","mDate","mTitle","mCover","mCoverImg","mBody","mPreviews","mLinks","mAttach","mFileList","mTags","mClose","main",
-   "mVisits","mVisitChip","mLike","mLikeCount","mShare","shareSiteBtn","toast"
+   "mVisits","mVisitsToday","mVisitChip","mLike","mLikeCount","mShare","shareSiteBtn","toast"
   ].forEach(function (id) { el[id] = document.getElementById(id); });
 
   var ICON_CLIP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5 12.3 19.2a5 5 0 0 1-7.1-7.1l8-8a3.3 3.3 0 0 1 4.7 4.7l-8 8a1.7 1.7 0 0 1-2.4-2.4l7.4-7.4"></path></svg>';
@@ -1306,29 +1307,69 @@
     }, 2300);
   }
 
-  /* ── 누적 방문자 수 (세션당 1회 +1) ── */
-  function showVisits(n) {
-    if (!el.mVisitChip || !el.mVisits) return;
-    el.mVisits.textContent = fmtNum(n);
-    el.mVisitChip.hidden = false;
+  /* ── 방문자 수 (오늘 · 전체 누적, 세션당 1회 +1) ── */
+  function kstDateKey() {
+    // 한국 표준시는 UTC+9 고정(서머타임 없음)
+    return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  }
+  function paintVisits(today, total) {
+    if (el.mVisitsToday && today != null) el.mVisitsToday.textContent = fmtNum(today);
+    if (el.mVisits && total != null) el.mVisits.textContent = fmtNum(total);
+    if (el.mVisitChip) el.mVisitChip.hidden = false;
+  }
+  function readTodayCache(date) {
+    try {
+      var c = JSON.parse(storeGet(localStorage, "kimclass92_today_last") || "null");
+      if (c && c.date === date && Number(c.value) > 0) return Number(c.value);
+    } catch (e) {}
+    return 0;
+  }
+  function saveTodayCache(date, v) {
+    storeSet(localStorage, "kimclass92_today_last", JSON.stringify({ date: date, value: v }));
   }
   function initVisits() {
-    var cached = Number(storeGet(localStorage, "kimclass92_visits_last") || 0);
-    if (cached > 0) showVisits(cached);
-    var counted = storeGet(sessionStorage, "kimclass92_visit_counted") === "1";
-    var req = counted
+    var todayDate = kstDateKey();
+    var todayKey = "today-" + todayDate;
+
+    var cachedTotal = Number(storeGet(localStorage, "kimclass92_visits_last") || 0);
+    if (cachedTotal > 0) paintVisits(null, cachedTotal);
+    var cachedToday = readTodayCache(todayDate);
+    if (cachedToday > 0) paintVisits(cachedToday, null);
+
+    /* 전체 누적 (기존 visits 키 유지) */
+    var totalCounted = storeGet(sessionStorage, "kimclass92_visit_counted") === "1";
+    var totalReq = totalCounted
       ? counterGet(VISIT_KEY)
       : counterHit(VISIT_KEY).then(function (v) { storeSet(sessionStorage, "kimclass92_visit_counted", "1"); return v; });
-    req.then(function (v) {
+    totalReq.then(function (v) {
       storeSet(localStorage, "kimclass92_visits_last", String(v));
-      showVisits(v);
+      paintVisits(null, v);
     }).catch(function () {
-      if (counted) return;
+      if (totalCounted) return;
       setTimeout(function () {
         counterGet(VISIT_KEY).then(function (v) {
           storeSet(sessionStorage, "kimclass92_visit_counted", "1");
           storeSet(localStorage, "kimclass92_visits_last", String(v));
-          showVisits(v);
+          paintVisits(null, v);
+        }).catch(function () {});
+      }, 3000);
+    });
+
+    /* 오늘 (today-YYYY-MM-DD 키, 같은 세션에서 같은 날은 한 번만 +1) */
+    var todayCounted = storeGet(sessionStorage, "kimclass92_today_counted") === todayDate;
+    var todayReq = todayCounted
+      ? counterGet(todayKey)
+      : counterHit(todayKey).then(function (v) { storeSet(sessionStorage, "kimclass92_today_counted", todayDate); return v; });
+    todayReq.then(function (v) {
+      saveTodayCache(todayDate, v);
+      paintVisits(v, null);
+    }).catch(function () {
+      if (todayCounted) return;
+      setTimeout(function () {
+        counterGet(todayKey).then(function (v) {
+          storeSet(sessionStorage, "kimclass92_today_counted", todayDate);
+          saveTodayCache(todayDate, v);
+          paintVisits(v, null);
         }).catch(function () {});
       }, 3000);
     });
