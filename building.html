@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>🏢 그림책 건물주 — 김교실</title>
-<meta name="description" content="그림책이 한 권, 한 권 층층이 쌓여 책장 건물이 되는 김교실의 그림책 아카이브. 책등을 누르면 표지와 지수님의 읽은 후기·수업 연계 기록을 볼 수 있어요.">
+<meta name="description" content="그림책이 한 권, 한 권 층층이 쌓여 책장 건물이 되는 김교실의 그림책 아카이브. 책등을 누르면 표지와 줄거리·읽은 후기·수업 연계 기록을 볼 수 있어요.">
 <meta name="theme-color" content="#FFFBF3">
 <meta name="author" content="김교실">
 <meta name="robots" content="index, follow">
@@ -13,12 +13,12 @@
 <meta property="og:site_name" content="김교실">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="🏢 그림책 건물주 — 김교실">
-<meta property="og:description" content="그림책이 한 권, 한 권 층층이 쌓이는 책장 건물. 책등을 누르면 표지와 읽은 후기·수업 연계 기록을 볼 수 있어요.">
+<meta property="og:description" content="그림책이 한 권, 한 권 층층이 쌓이는 책장 건물. 책등을 누르면 표지와 줄거리·읽은 후기·수업 연계 기록을 볼 수 있어요.">
 <meta property="og:image" content="https://kimclass92.github.io/files/og-kimclass.png">
 <meta property="og:url" content="https://kimclass92.github.io/building.html">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="🏢 그림책 건물주 — 김교실">
-<meta name="twitter:description" content="그림책이 한 권, 한 권 층층이 쌓이는 책장 건물. 책등을 누르면 표지와 읽은 후기·수업 연계 기록을 볼 수 있어요.">
+<meta name="twitter:description" content="그림책이 한 권, 한 권 층층이 쌓이는 책장 건물. 책등을 누르면 표지와 줄거리·읽은 후기·수업 연계 기록을 볼 수 있어요.">
 <meta name="twitter:image" content="https://kimclass92.github.io/files/og-kimclass.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -1054,6 +1054,10 @@
       <span class="cl-go" aria-hidden="true">수업 자료 보기 <b>↗</b></span>
     </a>
     <div class="records">
+      <section class="rec" id="bmSummarySec" hidden>
+        <h3><span aria-hidden="true">📝</span> 줄거리</h3>
+        <p id="bmSummary"></p>
+      </section>
       <section class="rec">
         <h3><span aria-hidden="true">📖</span> 읽은 후기</h3>
         <p id="bmReview"></p>
@@ -1124,6 +1128,8 @@
     yes24: document.getElementById("bmYes24"),
     classLink: document.getElementById("bmClassLink"),
     postTitle: document.getElementById("bmPostTitle"),
+    summarySec: document.getElementById("bmSummarySec"),
+    summary: document.getElementById("bmSummary"),
     review: document.getElementById("bmReview"),
     classIdea: document.getElementById("bmClass"),
     age: document.getElementById("bmAge"),
@@ -1407,6 +1413,15 @@
       el.classLink.hidden = true;
       el.classLink.removeAttribute("href");
       el.postTitle.textContent = "";
+    }
+
+    var summary = String(book.summary || "").trim();
+    if (summary) {
+      el.summarySec.hidden = false;
+      el.summary.textContent = summary;
+    } else {
+      el.summarySec.hidden = true;
+      el.summary.textContent = "";
     }
 
     setText(el.review, book.review, "아직 후기가 없어요.");
