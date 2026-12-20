@@ -34,6 +34,10 @@ POSTS_JSON = ROOT / "posts.json"
 POSTS_DIR = ROOT / "posts"
 SITEMAP = ROOT / "sitemap.xml"
 ROBOTS = ROOT / "robots.txt"
+# 사이트 루트·글 페이지 외에 사이트맵에 항상 넣는 고정 페이지 (경로, changefreq, priority)
+FIXED_PAGES = [
+    ("building.html", "weekly", "0.9"),
+]
 SEO_CSS = POSTS_DIR / "seo.css"
 
 URL_RE = re.compile(r'https?://[^\s<>"\']+')
@@ -550,6 +554,14 @@ def build_sitemap(items):
     lines.append("    <priority>1.0</priority>")
     lines.append("  </url>")
 
+    # 고정 페이지(항상 포함)
+    for fixed_path, fixed_freq, fixed_priority in FIXED_PAGES:
+        lines.append("  <url>")
+        lines.append("    <loc>%s/%s</loc>" % (SITE, fixed_path))
+        lines.append("    <changefreq>%s</changefreq>" % fixed_freq)
+        lines.append("    <priority>%s</priority>" % fixed_priority)
+        lines.append("  </url>")
+
     ordered = sorted(items, key=lambda t: (str(t[0].get("date") or ""), t[1]), reverse=True)
     seen = set()
     for p, pid in ordered:
@@ -693,7 +705,7 @@ def main():
     if dup:
         print("  경고: 중복 ID %s" % ", ".join(sorted(set(dup))))
     print("  posts/ 전체 용량: %.1f KB (%.2f MB)" % (total_bytes / 1024.0, total_bytes / (1024.0 * 1024.0)))
-    print("  sitemap.xml: %d개 URL (%s)" % (1 + len(seen_ids), "갱신" if old_sm != sm_text else "변경 없음"))
+    print("  sitemap.xml: %d개 URL (%s)" % (1 + len(FIXED_PAGES) + len(seen_ids), "갱신" if old_sm != sm_text else "변경 없음"))
     print("  robots.txt: %s" % robots_status)
     print("  posts/seo.css: %s" % ("갱신" if css_changed else "변경 없음"))
     return 0
