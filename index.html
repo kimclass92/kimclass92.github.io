@@ -412,7 +412,11 @@
   .emptycard p{margin:0 auto; max-width:30em; color:var(--ink-3); font-size:13.5px; line-height:1.75; letter-spacing:-0.01em; word-break:keep-all}
 
   /* ── 사이드바 ── */
-  .side{position:sticky; top:calc(var(--topbar-h) + 20px); display:grid; gap:18px}
+  .side{display:grid; gap:18px}
+  /* 사이드바 전체 높이가 화면 안에 다 들어올 때만 고정 — 짧은 화면에서는 마지막 카드가 잘리지 않게 따라 스크롤 */
+  @media (min-height:1060px){
+    .side{position:sticky; top:calc(var(--topbar-h) + 20px)}
+  }
   .side-card{
     border:1px solid var(--line); border-radius:14px;
     background:#fff; padding:18px 18px 16px;
