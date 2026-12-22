@@ -42,6 +42,7 @@ ROBOTS = ROOT / "robots.txt"
 # 사이트 루트·글 페이지 외에 사이트맵에 항상 넣는 고정 페이지 (경로, changefreq, priority)
 FIXED_PAGES = [
     ("building.html", "weekly", "0.9"),
+    ("digital-building.html", "weekly", "0.9"),
 ]
 SEO_CSS = POSTS_DIR / "seo.css"
 

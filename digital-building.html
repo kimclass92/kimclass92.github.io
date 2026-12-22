@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 디지털 건물주: 2026-12-22 시안, 2026-12-23 배포·메뉴 연결 -->
+<title>🖥️ 디지털 건물주 — 김교실</title>
+<meta name="description" content="AI 바이브코딩으로 만든 사이트와 디지털 그림책, 디지털 자료를 한 층 한 층 모아 두는 김교실의 디지털 건물. 정사각형 방을 누르면 사이트 주소와 사용법, 활용 팁을 볼 수 있어요.">
+<meta name="theme-color" content="#FFFBF3">
+<meta name="author" content="김교실">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://kimclass92.github.io/digital-building.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="김교실">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="🖥️ 디지털 건물주 — 김교실">
+<meta property="og:description" content="AI 바이브코딩 사이트와 디지털 그림책, 디지털 자료를 모아 두는 디지털 건물. 방을 누르면 사이트 주소와 사용법, 활용 팁이 열려요.">
+<meta property="og:image" content="https://kimclass92.github.io/files/og-kimclass.png">
+<meta property="og:url" content="https://kimclass92.github.io/digital-building.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="🖥️ 디지털 건물주 — 김교실">
+<meta name="twitter:description" content="AI 바이브코딩 사이트와 디지털 그림책, 디지털 자료를 모아 두는 디지털 건물.">
+<meta name="twitter:image" content="https://kimclass92.github.io/files/og-kimclass.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="favicon-180.png">
+<style>
+  :root{
+    --bg:#FFFFFF;
+    --bg-soft:#F8FAFC;
+    --bg-mute:#F1F5F9;
+    --cream:#FFFBF3;
+    --cream-2:#FFF6E6;
+    --ink:#0F172A;
+    --ink-2:#334155;
+    --ink-3:#64748B;
+    --ink-4:#94A3B8;
+    --line:#E2E8F0;
+    --line-strong:#CBD5E1;
+    --accent:#4F46E5;
+    --accent-soft:#EEF2FF;
+    --accent-line:#C7D2FE;
+    --wood:#D9BA92;
+    --b-line:#EADFCB;
+    --radius:14px;
+    --topbar-h:64px;
+    --wrap:1320px;
+    --building-w:1200px;
+    --shadow-1:0 1px 2px rgba(15,23,42,.04);
+    --shadow-2:0 2px 4px rgba(15,23,42,.04), 0 12px 28px rgba(15,23,42,.08);
+    --shadow-3:0 28px 70px rgba(15,23,42,.24);
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{-webkit-text-size-adjust:100%; scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1100px 480px at 86% -140px, #EEF2FF 0%, rgba(238,242,255,0) 70%),
+      linear-gradient(180deg, var(--cream) 0%, #FFFFFF 560px);
+    color:var(--ink);
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+    font-size:16px;
+    line-height:1.7;
+    letter-spacing:-0.012em;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    overflow-x:hidden;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
+  a{color:inherit; text-decoration:none}
+  button{font:inherit; color:inherit}
+  ::selection{background:var(--accent-soft); color:var(--ink)}
+  .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0}
+  body.locked{overflow:hidden}
+  .wrap{max-width:var(--wrap); margin:0 auto; padding:0 24px; width:100%}
+
+  /* ── 상단 바 (김교실·그림책 건물주와 동일) ── */
+  .topbar{
+    position:sticky; top:0; z-index:40;
+    background:rgba(255,253,248,.9);
+    -webkit-backdrop-filter:saturate(180%) blur(14px);
+    backdrop-filter:saturate(180%) blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar-inner{
+    max-width:var(--wrap); margin:0 auto; padding:0 24px;
+    height:var(--topbar-h);
+    display:flex; align-items:center; gap:12px;
+  }
+  .logo{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:21px; font-weight:800; letter-spacing:-0.045em; color:var(--ink);
+    white-space:nowrap;
+  }
+  .logo .logo-mark{
+    width:32px; height:32px; flex:0 0 auto; display:block;
+    border-radius:9px; box-shadow:0 2px 6px rgba(79,70,229,.22);
+  }
+  .logo .logo-text{display:inline-flex; align-items:baseline; line-height:1}
+  .logo .dot{color:var(--accent)}
+  .page-tag{
+    display:inline-flex; align-items:center; gap:5px;
+    margin-left:4px; padding:5px 11px;
+    border-radius:999px; background:var(--accent-soft); border:1px solid var(--accent-line);
+    color:var(--accent); font-size:12.5px; font-weight:700; letter-spacing:-0.01em;
+    white-space:nowrap;
+  }
+  .top-actions{display:flex; align-items:center; gap:8px; margin-left:auto}
+  .top-actions .link{
+    display:inline-flex; align-items:center; gap:6px;
+    height:38px; padding:0 14px;
+    border:1px solid var(--line); border-radius:10px;
+    background:#fff; color:var(--ink-2);
+    font-size:13px; font-weight:600; letter-spacing:-0.01em;
+    transition:background .16s ease, border-color .16s ease, color .16s ease;
+    white-space:nowrap;
+  }
+  .top-actions .link:hover{background:var(--bg-soft); border-color:var(--line-strong); color:var(--ink)}
+  .top-actions .link svg{width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
+
+  main{flex:1 0 auto}
+
+  /* ── 히어로 ── */
+  .hero{
+    display:flex; align-items:center; justify-content:space-between; gap:28px;
+    padding:34px 4px 6px;
+  }
+  .hero-copy{min-width:0}
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    margin:0 0 10px; padding:5px 12px;
+    border-radius:999px; background:#fff; border:1px solid var(--b-line);
+    box-shadow:var(--shadow-1);
+    color:var(--ink-3); font-size:12px; font-weight:700; letter-spacing:0.02em;
+  }
+  .eyebrow i{width:7px; height:7px; border-radius:50%; background:var(--accent); display:inline-block}
+  .hero h1{
+    margin:0;
+    font-size:34px; line-height:1.22; font-weight:800; letter-spacing:-0.045em; color:var(--ink);
+    word-break:keep-all;
+  }
+  .hero h1 .h-emoji{display:inline-block; transform:translateY(-2px)}
+  .hero-sub{
+    margin:12px 0 0; max-width:620px;
+    color:var(--ink-2); font-size:15px; line-height:1.7; word-break:keep-all;
+  }
+  .hero-chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px}
+  .chip{
+    display:inline-flex; align-items:center; gap:6px;
+    padding:6px 12px; border-radius:999px;
+    background:#fff; border:1px solid var(--b-line);
+    color:var(--ink-2); font-size:12.5px; font-weight:600; letter-spacing:-0.01em;
+    box-shadow:var(--shadow-1);
+  }
+  .chip b{color:var(--ink); font-weight:800}
+  .chip-owner{background:var(--accent-soft); border-color:var(--accent-line); color:var(--accent)}
+  .chip-owner b{color:var(--accent)}
+  .hero-art{flex:0 0 auto; width:270px; height:176px}
+  .hero-art svg{width:100%; height:100%; display:block}
+
+  /* ── 방 분류 필터 칩 ── */
+  .filterbar{
+    display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+    margin:18px 4px 0;
+  }
+  .fchip{
+    display:inline-flex; align-items:center; gap:6px;
+    height:36px; padding:0 14px;
+    border-radius:999px; border:1px solid var(--b-line);
+    background:#fff; color:var(--ink-2);
+    font-size:13px; font-weight:700; letter-spacing:-0.01em;
+    box-shadow:var(--shadow-1); cursor:pointer;
+    transition:background .15s ease, border-color .15s ease, color .15s ease, transform .15s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .fchip:hover{border-color:var(--accent-line); color:var(--accent); transform:translateY(-1px)}
+  .fchip b{font-size:11.5px; font-weight:800; color:var(--ink-3)}
+  .fchip.active{background:var(--accent); border-color:var(--accent); color:#fff; box-shadow:0 6px 14px rgba(79,70,229,.26)}
+  .fchip.active b{color:rgba(255,255,255,.82)}
+  .fchip:focus-visible{outline:2.5px solid var(--accent); outline-offset:2px}
+
+  /* ── 건물 무대 (땅 → 하늘 디오라마) ── */
+  .stage{
+    position:relative;
+    padding:16px 0 10px;
+    --ground-h:96px;
+    --walk-h:30px;
+    --pier:13px;
+  }
+  .stage-loading, .stage-error{
+    width:min(1200px,100%); margin:14px auto 0;
+    padding:34px 20px; border-radius:18px;
+    background:#fff; border:1px dashed var(--line-strong);
+    text-align:center; color:var(--ink-3); font-size:14px;
+  }
+  .stage-error b{display:block; color:var(--ink); font-size:15px; margin-bottom:4px}
+  .stage-error button{
+    margin-top:12px; padding:8px 16px; border-radius:10px;
+    border:1px solid var(--accent-line); background:var(--accent-soft); color:var(--accent);
+    font-weight:700; font-size:13px; cursor:pointer;
+  }
+
+  /* 하늘 + 땅이 담긴 큰 풍경 */
+  .scene{
+    position:relative;
+    --sky-top:calc(50px + var(--sky-extra, 0) * 66px);
+    padding-top:var(--sky-top);
+    border-radius:32px;
+    overflow:hidden;
+    --sky-1:#A6D3F7;
+    --sky-2:#D2EAFD;
+    background:
+      radial-gradient(620px 280px at 84% 4%, rgba(255,255,255,.5), rgba(255,255,255,0) 70%),
+      linear-gradient(180deg,
+        var(--sky-1) 0%,
+        var(--sky-2) 30%,
+        #DEF0FD 54%,
+        #F2F9FE 74%,
+        #FFF9EB 90%,
+        #FFF2D8 100%);
+    box-shadow:
+      inset 0 0 0 1.5px rgba(255,255,255,.6),
+      0 26px 64px rgba(60,100,170,.16),
+      0 4px 12px rgba(15,23,42,.05);
+    isolation:isolate;
+  }
+  .scene[data-sky="1"]{ --sky-1:#A9D5F8; --sky-2:#D4EBFD; }
+  .scene[data-sky="2"]{ --sky-1:#8CC7F4; --sky-2:#C1E2FB; }
+  .scene[data-sky="3"]{ --sky-1:#6DB2EE; --sky-2:#A9D6FA; }
+
+  /* 하늘 장식 */
+  .sky-deco{position:absolute; inset:0; z-index:0; pointer-events:none; overflow:hidden}
+  .sun{
+    position:absolute; top:20px; right:6%;
+    width:78px; height:78px; border-radius:50%;
+    background:radial-gradient(circle at 44% 42%, #FFF8D4 0%, #FFE99F 44%, #FFDA74 72%, rgba(255,218,116,0) 74%);
+    box-shadow:0 0 0 18px rgba(255,233,159,.20), 0 0 70px 28px rgba(255,226,140,.28);
+    opacity:.95;
+  }
+  .cloud{
+    position:absolute; border-radius:999px;
+    background:#fff; opacity:.95;
+    filter:drop-shadow(0 10px 16px rgba(70,120,180,.14));
+  }
+  .cloud::before, .cloud::after{content:""; position:absolute; border-radius:50%; background:#fff}
+  .cloud.c1{width:124px; height:34px; top:7%; left:3.5%}
+  .cloud.c1::before{width:54px; height:54px; left:22px; top:-31px}
+  .cloud.c1::after{width:36px; height:36px; left:68px; top:-19px}
+  .cloud.c2{width:98px; height:28px; top:11%; right:20%}
+  .cloud.c2::before{width:42px; height:42px; left:15px; top:-23px}
+  .cloud.c2::after{width:28px; height:28px; left:53px; top:-14px}
+  .cloud.c3{width:84px; height:24px; top:38%; left:1.5%; opacity:.78}
+  .cloud.c3::before{width:34px; height:34px; left:13px; top:-18px}
+  .cloud.c3::after{width:24px; height:24px; left:45px; top:-11px}
+  .cloud.c4{width:108px; height:30px; top:50%; right:1.2%; opacity:.82}
+  .cloud.c4::before{width:44px; height:44px; left:16px; top:-24px}
+  .cloud.c4::after{width:30px; height:30px; left:58px; top:-15px}
+  .cloud.c5{width:66px; height:18px; top:3.5%; left:39%; opacity:.85}
+  .cloud.c5::before{width:28px; height:28px; left:10px; top:-15px}
+  .cloud.c5::after{width:20px; height:20px; left:35px; top:-9px}
+  .birds{position:absolute; top:calc(var(--sky-top) * 0.42); right:24%; width:84px; height:34px; opacity:.55}
+  /* 먼 언덕 */
+  .hills{position:absolute; left:0; right:0; bottom:calc(var(--ground-h) - 12px); height:160px; z-index:1; pointer-events:none; overflow:hidden}
+  .hills::before, .hills::after{content:""; position:absolute; border-radius:50%}
+  .hills::before{left:-10%; right:18%; bottom:-84px; height:210px; background:#CFEAC5; opacity:.78}
+  .hills::after{left:28%; right:-12%; bottom:-96px; height:220px; background:#BCE0B2; opacity:.72}
+
+  /* 건물 본체 — 그림책 건물주보다 가로로 넓은 형태 */
+  .building-wrap{position:relative; z-index:4; width:min(var(--building-w), calc(100% - 24px)); margin:0 auto}
+  .antenna{position:absolute; right:16%; bottom:100%; width:48px; height:46px; z-index:0; pointer-events:none}
+  .antenna .mast{position:absolute; left:50%; bottom:0; width:4px; height:40px; margin-left:-2px; border-radius:2px; background:linear-gradient(90deg,#B3BED0,#6E7C94)}
+  .antenna .bar{position:absolute; left:50%; height:3px; border-radius:2px; background:#8492A8; transform:translateX(-50%)}
+  .antenna .bar.b1{width:32px; bottom:26px}
+  .antenna .bar.b2{width:20px; bottom:33px}
+  .antenna .tip{position:absolute; left:50%; top:0; width:8px; height:8px; margin-left:-4px; border-radius:50%; background:#FF6B6B; box-shadow:0 0 0 3px rgba(255,107,107,.22), 0 0 12px rgba(255,107,107,.55); animation:blink 1.8s ease-in-out infinite}
+
+  .building{
+    position:relative;
+    width:100%;
+    border-radius:24px 24px 14px 14px;
+    border:1.5px solid #DDCCB1;
+    background:#FFFDF8;
+    box-shadow:
+      0 26px 46px rgba(35,65,110,.26),
+      0 6px 14px rgba(15,23,42,.08),
+      inset 0 1px 0 rgba(255,255,255,.9);
+    overflow:hidden;
+    z-index:1;
+  }
+  .roof-cap{
+    height:14px;
+    background:repeating-linear-gradient(90deg,#D3C7B2 0 12px,#EBE2D2 12px 24px);
+    border-bottom:1px solid rgba(95,75,45,.28);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.6);
+  }
+
+  /* 옥상 간판 */
+  .rooftop{
+    position:relative;
+    padding:18px 28px 22px;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.055) 0 1px, transparent 1px 40px),
+      linear-gradient(135deg, #5A53E8 0%, #4F46E5 46%, #3F37C9 100%);
+    color:#fff;
+    display:flex; align-items:center; justify-content:space-between; gap:14px 18px; flex-wrap:wrap;
+  }
+  .rooftop::before{
+    content:""; position:absolute; inset:0;
+    background:
+      radial-gradient(260px 120px at 88% -20%, rgba(255,255,255,.22), transparent 70%),
+      radial-gradient(200px 90px at 8% 120%, rgba(255,255,255,.12), transparent 70%);
+    pointer-events:none;
+  }
+  .roof-sign{display:flex; align-items:center; gap:12px; min-width:0; position:relative; z-index:1}
+  .roof-emoji{
+    width:46px; height:46px; flex:0 0 auto;
+    display:grid; place-items:center;
+    border-radius:14px;
+    background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.28);
+    font-size:24px; line-height:1;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .roof-badge{
+    margin:0; font-size:19px; font-weight:800; letter-spacing:-0.03em; line-height:1.3;
+    text-shadow:0 1px 0 rgba(15,23,42,.12);
+  }
+  .roof-badge b{font-size:24px; letter-spacing:-0.02em}
+  .roof-sub{margin:2px 0 0; font-size:12.5px; color:rgba(255,255,255,.86); font-weight:500; letter-spacing:-0.01em}
+  .build-sign{
+    position:relative; z-index:1;
+    display:inline-flex; align-items:center; gap:6px;
+    padding:8px 14px;
+    border-radius:12px;
+    background:#FFF9EA;
+    border:1.5px dashed #E7B04A;
+    color:#7A5512;
+    font-size:12.5px; font-weight:800; letter-spacing:-0.01em;
+    transform:rotate(-1.6deg);
+    box-shadow:0 4px 10px rgba(15,23,42,.16);
+    white-space:nowrap;
+  }
+  .build-sign .blink{display:inline-block; animation:blink 1.6s ease-in-out infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+  .build-progress{
+    position:absolute; left:0; right:0; bottom:0; height:5px;
+    background:rgba(255,255,255,.16);
+    z-index:1;
+  }
+  .build-progress i{
+    display:block; height:100%; width:0%;
+    background:linear-gradient(90deg,#FFD268,#FFB84D);
+    border-radius:0 999px 999px 0;
+    transition:width .5s ease;
+  }
+
+  /* 옥상 아래 돌 난간 */
+  .parapet{
+    height:11px;
+    background:repeating-linear-gradient(90deg,#E5D9C3 0 9px,#F3EBDB 9px 18px);
+    border-bottom:1.5px solid #D0BFA2;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.75), 0 2px 3px rgba(90,65,35,.12);
+  }
+
+  /* 바깥 벽 기둥 + 층 */
+  .facade{position:relative; padding:0 var(--pier); background:#E6DBC7}
+  .facade::before, .facade::after{
+    content:""; position:absolute; top:0; bottom:0; width:var(--pier); z-index:6; pointer-events:none;
+    background:
+      repeating-linear-gradient(0deg, transparent 0 27px, rgba(110,85,50,.14) 27px 28px),
+      linear-gradient(180deg,#EDE4D1 0%, #DFD2BA 55%, #E5D9C4 100%);
+    box-shadow:inset 1px 0 0 rgba(255,255,255,.45);
+  }
+  .facade::before{left:0; border-right:1px solid rgba(110,85,50,.24)}
+  .facade::after{right:0; border-left:1px solid rgba(110,85,50,.24)}
+
+  .floors{display:block}
+  .floor{
+    position:relative;
+    display:grid;
+    grid-template-columns:64px minmax(0,1fr);
+    background:linear-gradient(180deg, #FFFDF7 0%, #FCF7EC 100%);
+  }
+  .floor + .floor::before{
+    content:""; position:absolute; left:0; right:0; top:0; height:7px; z-index:5; pointer-events:none;
+    background:linear-gradient(180deg,#EFE6D7 0%,#DFD3BE 55%,#CFC0A5 100%);
+    border-bottom:1px solid rgba(110,85,50,.22);
+    box-shadow:0 2px 3px rgba(90,65,35,.10);
+  }
+  .floor-plate{
+    position:relative;
+    display:flex; align-items:center; justify-content:center; gap:1px;
+    border-right:1px solid var(--b-line);
+    background:
+      repeating-linear-gradient(0deg, transparent 0 22px, rgba(120,90,50,.06) 22px 23px),
+      linear-gradient(180deg, #F6EFDF, #EFE4CF);
+    color:var(--accent);
+    letter-spacing:-0.04em;
+    user-select:none;
+  }
+  .floor-plate::before{
+    content:""; position:absolute; left:50%; top:50%; width:46px; height:46px; margin:-23px 0 0 -23px;
+    border-radius:11px; background:#FFFDF8; border:1px solid #E3D5BC;
+    box-shadow:inset 0 1px 0 #fff, 0 2px 3px rgba(90,65,35,.10);
+  }
+  .floor-plate .fp-n{position:relative; z-index:1; font-size:22px; font-weight:800; line-height:1}
+  .floor-plate .fp-u{position:relative; z-index:1; font-size:13px; font-weight:700; margin-top:5px}
+
+  .rooms-pad{
+    position:relative; min-width:0;
+    padding:20px 18px 18px 10px;
+  }
+  .rooms-pad::before{
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(120,90,50,.065), rgba(120,90,50,0) 34px);
+    pointer-events:none;
+  }
+  .rooms{
+    position:relative; z-index:1;
+    display:grid;
+    grid-template-columns:repeat(6, minmax(0,1fr));
+    gap:12px;
+    align-items:stretch;
+    width:100%;
+  }
+
+  /* 1:1 정사각형 타이포 방 타일 (이미지 없음 · Pretendard 제목만) */
+  .room{
+    position:relative;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+    width:100%; min-width:0;
+    aspect-ratio:1/1;
+    padding:18px 14px;
+    border:1px solid #D6D0F2;
+    border-radius:16px;
+    background:
+      radial-gradient(120% 92% at 16% 8%, rgba(255,255,255,.92), rgba(255,255,255,0) 56%),
+      linear-gradient(160deg, #F8F7FF 0%, #E9E6FC 100%);
+    text-align:center;
+    cursor:pointer;
+    box-shadow:0 2px 5px rgba(70,60,120,.10), inset 0 1px 0 rgba(255,255,255,.9);
+    transition:transform .18s cubic-bezier(.34,1.56,.64,1), box-shadow .18s ease, border-color .18s ease;
+    -webkit-tap-highlight-color:transparent;
+    outline:none;
+    overflow:hidden;
+  }
+  /* 은은한 4칸 창문 프레임 */
+  .room::before{
+    content:""; position:absolute; inset:8px; border-radius:11px; pointer-events:none;
+    border:1px solid rgba(255,255,255,.95);
+    box-shadow:inset 0 0 0 1px rgba(110,95,170,.10);
+    background:
+      linear-gradient(90deg, transparent calc(50% - .5px), rgba(110,95,170,.085) calc(50% - .5px), rgba(110,95,170,.085) calc(50% + .5px), transparent calc(50% + .5px)),
+      linear-gradient(180deg, transparent calc(50% - .5px), rgba(110,95,170,.085) calc(50% - .5px), rgba(110,95,170,.085) calc(50% + .5px), transparent calc(50% + .5px));
+  }
+  .room[data-cat="바이브코딩 사이트"]{
+    border-color:#D6D0F2;
+    background:
+      radial-gradient(120% 92% at 16% 8%, rgba(255,255,255,.92), rgba(255,255,255,0) 56%),
+      linear-gradient(160deg, #F8F7FF 0%, #E9E6FC 100%);
+  }
+  .room[data-cat="디지털 그림책"]{
+    border-color:#F5CDDD;
+    background:
+      radial-gradient(120% 92% at 16% 8%, rgba(255,255,255,.92), rgba(255,255,255,0) 56%),
+      linear-gradient(160deg, #FFF8FB 0%, #FBE4EE 100%);
+  }
+  .room[data-cat="디지털 자료"]{
+    border-color:#B9E4CB;
+    background:
+      radial-gradient(120% 92% at 16% 8%, rgba(255,255,255,.92), rgba(255,255,255,0) 56%),
+      linear-gradient(160deg, #F6FCF8 0%, #E0F4E9 100%);
+  }
+  .room:hover, .room:focus-visible{
+    transform:translateY(-6px);
+    border-color:#BFB5F0;
+    box-shadow:0 14px 26px rgba(60,45,90,.18), 0 3px 8px rgba(60,45,90,.10);
+    z-index:2;
+  }
+  .room:focus-visible{outline:2.5px solid var(--accent); outline-offset:2px}
+  .room.pulled{
+    transform:translateY(-6px) scale(.985);
+    box-shadow:0 10px 20px rgba(60,45,90,.16);
+    z-index:3;
+  }
+  .room-tag{
+    position:relative; z-index:1;
+    display:inline-flex; align-items:center; gap:4px;
+    color:var(--accent);
+    font-size:10.5px; font-weight:800; letter-spacing:.04em; line-height:1.4;
+    white-space:nowrap;
+  }
+  .room-tag::before{content:""; width:5px; height:5px; border-radius:50%; background:currentColor; opacity:.55}
+  .room[data-cat="디지털 그림책"] .room-tag{color:#D9427C}
+  .room[data-cat="디지털 자료"] .room-tag{color:#1F8A5C}
+  .room-title{
+    position:relative; z-index:1;
+    max-width:100%;
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+    font-size:24px; font-weight:800; letter-spacing:-0.035em; line-height:1.28; color:#1B2340;
+    word-break:keep-all; overflow-wrap:anywhere; text-wrap:balance;
+    display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;
+  }
+
+  /* 비어 있는 방 (점선 정사각형) */
+  .room-empty{
+    cursor:default; pointer-events:none; gap:2px;
+    background:rgba(255,253,248,.55);
+    border:1.5px dashed #D8C8AC;
+    box-shadow:none;
+  }
+  .room-empty::before{display:none}
+  .room-empty .plus{position:relative; z-index:1; font-size:32px; font-weight:300; line-height:1; color:#C3B08F; transform:translateY(-1px); margin-bottom:2px}
+  .room-empty .room-tag{color:#9A8665; font-size:10.5px}
+  .room-empty .room-tag::before{display:none}
+  .room-empty .room-title{font-size:13px; font-weight:700; letter-spacing:-0.02em; line-height:1.35; color:#A8946F; -webkit-line-clamp:2}
+
+  /* 1층 입구 */
+  .entrance{
+    position:relative;
+    display:flex; align-items:center; justify-content:center; gap:14px;
+    min-height:76px; padding:16px 20px 12px;
+    background:linear-gradient(180deg, #F7F0E3 0%, #EBDFC9 100%);
+    color:#6F5C42; font-size:12.5px; font-weight:600; letter-spacing:-0.01em;
+    text-align:left;
+  }
+  .entrance::before{
+    content:""; position:absolute; left:0; right:0; top:0; height:7px;
+    background:linear-gradient(180deg,#EFE6D7 0%,#DFD3BE 55%,#CFC0A5 100%);
+    border-bottom:1px solid rgba(110,85,50,.22);
+    box-shadow:0 2px 3px rgba(90,65,35,.10);
+  }
+  .entrance .ent-text{line-height:1.55; word-break:keep-all}
+  .entrance .ent-text b{color:#4F3E28; font-weight:800}
+  .entrance .ent-sub{display:block; color:#8A775C; font-size:11.5px; font-weight:600}
+  .lobby-door{position:relative; flex:0 0 auto; width:52px; height:54px; display:block}
+  .lobby-door .awning{position:absolute; left:-5px; right:-5px; top:0; height:13px; border-radius:8px 8px 4px 4px; background:repeating-linear-gradient(90deg,#4F46E5 0 8px,#FFF9EE 8px 16px); box-shadow:0 2px 4px rgba(40,30,100,.22); z-index:2}
+  .lobby-door .door-frame{position:absolute; left:4px; right:4px; top:11px; bottom:0; border-radius:6px 6px 2px 2px; padding:3px; display:flex; gap:2px; background:linear-gradient(180deg,#3F37C9,#2C2596); box-shadow:inset 0 2px 4px rgba(0,0,0,.25)}
+  .lobby-door .door-frame i{flex:1; border-radius:3px 3px 1px 1px; background:linear-gradient(135deg, rgba(255,255,255,.42), rgba(255,255,255,.10) 58%), linear-gradient(180deg,#A9C0F6,#7F97E1); box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+  .entrance .pot{position:absolute; bottom:8px; font-size:24px; line-height:1; filter:saturate(.95)}
+  .entrance .pot.pot-l{left:20px}
+  .entrance .pot.pot-r{right:20px}
+  .plinth{height:12px; background:linear-gradient(180deg,#DBCFB8 0%,#C4B598 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+
+  /* 땅 (보도블록 · 잔디 · 화단) */
+  .ground{position:relative; z-index:2; height:var(--ground-h); pointer-events:none}
+  .ground .sidewalk{position:absolute; left:0; right:0; top:0; height:var(--walk-h); background:linear-gradient(180deg,#EFE8DC 0%,#E1D7C7 100%); border-top:2px solid #FAF6EE; box-shadow:inset 0 -2px 0 #CBBFA9, 0 2px 6px rgba(80,60,30,.10)}
+  .ground .sidewalk::before{content:""; position:absolute; inset:0; background:repeating-linear-gradient(90deg, rgba(120,100,70,.13) 0 1.5px, transparent 1.5px 46px), repeating-linear-gradient(0deg, rgba(120,100,70,.10) 0 1.5px, transparent 1.5px 15px); opacity:.85}
+  .ground .curb{position:absolute; left:0; right:0; top:var(--walk-h); height:7px; background:linear-gradient(180deg,#DAD0BE 0%,#C2B59E 100%); box-shadow:0 2px 4px rgba(60,40,20,.14)}
+  .ground .lawn{position:absolute; left:0; right:0; top:calc(var(--walk-h) + 7px); bottom:0; background:radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,.24), rgba(255,255,255,0) 60%), linear-gradient(180deg,#A6DA92 0%,#86C77C 46%,#6CB06C 100%)}
+  .ground .lawn::before{content:""; position:absolute; inset:0; background:repeating-linear-gradient(98deg, rgba(255,255,255,.14) 0 2px, transparent 2px 9px), repeating-linear-gradient(84deg, rgba(30,90,40,.10) 0 2px, transparent 2px 13px); -webkit-mask-image:linear-gradient(180deg, transparent 0, #000 45%); mask-image:linear-gradient(180deg, transparent 0, #000 45%)}
+  .ground .steps{position:absolute; left:50%; top:2px; width:190px; height:24px; margin-left:-95px; border-radius:4px 4px 2px 2px; background:linear-gradient(180deg,#F7F2E8 0 7px,#CFC4AF 7px 8px,#F0EADD 8px 15px,#C6BAA4 15px 16px,#E9E2D4 16px 24px); box-shadow:0 3px 6px rgba(60,45,25,.18)}
+  .ground .bush{position:absolute; height:26px; border-radius:999px 999px 8px 8px; background:radial-gradient(circle at 32% 28%, #B6E2A5, #7CC17E 72%, #62A968 100%); box-shadow:inset -4px -5px 0 rgba(40,100,60,.14)}
+  .ground .b1{left:6%; bottom:18px; width:56px}
+  .ground .b2{right:7%; bottom:18px; width:46px; height:22px}
+  .ground .b3{left:25%; bottom:15px; width:30px; height:16px}
+  .ground .b4{right:26%; bottom:15px; width:34px; height:18px}
+  .ground .flower{position:absolute; font-size:14px; line-height:1; filter:saturate(.92)}
+  .ground .f1{left:15%; bottom:12px}
+  .ground .f2{left:33%; bottom:8px; font-size:12px}
+  .ground .f3{right:16%; bottom:12px}
+  .ground .f4{right:34%; bottom:8px; font-size:12px}
+
+  .stage-hint{
+    display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap;
+    margin:16px auto 0; padding:0 8px;
+    color:var(--ink-3); font-size:12.5px; text-align:center;
+  }
+  .stage-hint .dot-sep{color:var(--line-strong)}
+
+  /* ── 푸터 ── */
+  footer{
+    max-width:var(--wrap); margin:44px auto 0; padding:22px 24px 34px; width:100%;
+    border-top:1px solid var(--line);
+    display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px;
+    color:var(--ink-3); font-size:12.5px;
+  }
+  footer .f-brand{display:inline-flex; align-items:baseline; font-weight:700; color:var(--ink-3); letter-spacing:-0.04em; font-size:13.5px}
+  footer .f-brand .dot{color:var(--accent)}
+  footer .f-right{display:inline-flex; flex-wrap:wrap; align-items:center; gap:14px; margin-left:auto}
+  footer a:hover{color:var(--accent)}
+
+  /* ── 카카오톡 채널 (김교실과 동일) ── */
+  .kakao-fab{
+    position:fixed; right:22px; bottom:22px; z-index:55;
+    display:inline-flex; align-items:center; gap:8px;
+    height:52px; padding:0 18px 0 13px;
+    border-radius:999px;
+    background:#FEE500; color:#3C1E1E;
+    border:1px solid rgba(60,30,30,.12);
+    box-shadow:0 10px 24px rgba(60,30,30,.20), 0 2px 6px rgba(60,30,30,.12);
+    font-size:14px; font-weight:800; letter-spacing:-0.02em; line-height:1;
+    white-space:nowrap;
+    transition:transform .16s ease, box-shadow .16s ease, background .16s ease;
+  }
+  .kakao-fab:hover{background:#F9DE00; transform:translateY(-2px); box-shadow:0 14px 30px rgba(60,30,30,.24), 0 3px 8px rgba(60,30,30,.14); color:#3C1E1E}
+  .kakao-fab:active{transform:translateY(0) scale(.98)}
+  .kakao-fab:focus-visible{outline:2px solid #3C1E1E; outline-offset:3px}
+  .kakao-fab-ic{width:26px; height:26px; flex:0 0 auto; display:grid; place-items:center}
+  .kakao-fab-ic svg{width:26px; height:26px; display:block}
+
+  /* ── 상세 모달 ── */
+  .modal{
+    position:fixed; inset:0; z-index:120;
+    display:flex; align-items:center; justify-content:center;
+    padding:24px 18px;
+    background:rgba(15,23,42,.55);
+    -webkit-backdrop-filter:blur(5px);
+    backdrop-filter:blur(5px);
+    animation:fadeIn .18s ease both;
+  }
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .sheet{
+    position:relative;
+    width:min(700px, 100%);
+    max-height:min(88vh, 860px);
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    background:linear-gradient(180deg, #FFFDF8 0%, #FFFCF5 100%);
+    border:1px solid #EFE3CE;
+    border-radius:22px;
+    box-shadow:0 30px 80px rgba(15,23,42,.32);
+    padding:26px 26px 22px;
+    animation:sheetUp .24s cubic-bezier(.2,.8,.2,1) both;
+  }
+  @keyframes sheetUp{from{opacity:0; transform:translateY(20px) scale(.975)}to{opacity:1; transform:translateY(0) scale(1)}}
+  .sheet .close{
+    position:absolute; top:14px; right:14px; z-index:2;
+    width:36px; height:36px; border-radius:999px;
+    border:1px solid var(--line); background:#fff; cursor:pointer;
+    display:grid; place-items:center;
+    transition:background .15s ease, border-color .15s ease;
+  }
+  .sheet .close:hover{background:var(--bg-soft); border-color:var(--line-strong)}
+  .sheet .close svg{width:16px; height:16px; stroke:var(--ink-2); fill:none; stroke-width:2; stroke-linecap:round}
+
+  .room-top{display:flex; gap:22px; align-items:flex-start}
+  .room-cover{
+    position:relative;
+    flex:0 0 220px; aspect-ratio:1/1;
+    display:flex; align-items:center; justify-content:center;
+    border-radius:18px; overflow:hidden;
+    background:#F7F1E6;
+    border:1px solid #ECE0CB;
+    box-shadow:0 12px 26px rgba(60,40,20,.18), 0 2px 5px rgba(60,40,20,.10);
+  }
+  .room-cover img{display:block; width:100%; height:100%; object-fit:cover}
+  .room-cover[data-cat="디지털 그림책"]{background:linear-gradient(160deg, #FFF8FB 0%, #FBE2ED 100%); border-color:#F5CDDD}
+  .room-cover[data-cat="디지털 자료"]{background:linear-gradient(160deg, #F6FCF8 0%, #DDF4E7 100%); border-color:#B9E4CB}
+  .room-cover[data-cat="바이브코딩 사이트"]{background:linear-gradient(160deg, #F8F7FF 0%, #E7E3FC 100%); border-color:#D6D0F2}
+  .room-cover .noimg{
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+    width:100%; height:100%; padding:14px; text-align:center;
+    color:var(--accent);
+  }
+  .room-cover[data-cat="디지털 그림책"] .noimg{color:#D9427C}
+  .room-cover[data-cat="디지털 자료"] .noimg{color:#1F8A5C}
+  .room-cover .noimg-tag{font-size:10.5px; font-weight:800; letter-spacing:.04em; line-height:1.4; opacity:.85}
+  .room-cover .noimg-title{
+    font-size:22px; font-weight:800; letter-spacing:-0.035em; line-height:1.26; color:#1B2340;
+    word-break:keep-all; overflow-wrap:anywhere; text-wrap:balance;
+    display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;
+  }
+  .room-meta{min-width:0; flex:1 1 auto; padding-right:28px}
+  .rm-badges{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:8px}
+  .loc{
+    display:inline-flex; align-items:center; gap:5px;
+    padding:4px 10px;
+    border-radius:999px; background:var(--accent-soft); border:1px solid var(--accent-line);
+    color:var(--accent); font-size:12px; font-weight:700; letter-spacing:-0.01em;
+    white-space:nowrap;
+  }
+  .cat{
+    display:inline-flex; align-items:center; gap:5px;
+    padding:4px 10px; border-radius:999px;
+    background:#F6F0E3; border:1px solid #E6D8BF; color:#7A5A2E;
+    font-size:12px; font-weight:800; letter-spacing:-0.01em; white-space:nowrap;
+  }
+  .cat[data-cat="바이브코딩 사이트"]{background:var(--accent-soft); border-color:var(--accent-line); color:var(--accent)}
+  .cat[data-cat="디지털 그림책"]{background:#FFF1F6; border-color:#FFC4D6; color:#D9427C}
+  .cat[data-cat="디지털 자료"]{background:#E8F8EF; border-color:#A9E2C2; color:#1F8A5C}
+  .room-meta h2{
+    margin:0; font-size:24px; line-height:1.28; font-weight:800; letter-spacing:-0.04em; color:var(--ink);
+    word-break:keep-all;
+  }
+  .rm-summary{margin:8px 0 0; color:var(--ink-2); font-size:14px; line-height:1.68; word-break:keep-all}
+  .rm-actions{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:16px}
+  .go{
+    display:inline-flex; align-items:center; justify-content:center; gap:7px;
+    min-height:46px; padding:0 18px;
+    border-radius:12px;
+    background:var(--accent); color:#fff;
+    font-size:14px; font-weight:800; letter-spacing:-0.01em;
+    box-shadow:0 8px 18px rgba(79,70,229,.28);
+    transition:background .16s ease, transform .16s ease, box-shadow .16s ease;
+  }
+  .go:hover{background:#4338CA; transform:translateY(-1px); box-shadow:0 11px 22px rgba(79,70,229,.34)}
+  .go:focus-visible, .copy:focus-visible{outline:2.5px solid var(--accent); outline-offset:2px}
+  .go .arrow{font-size:14px; line-height:1}
+  .copy{
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    min-height:46px; padding:0 16px;
+    border-radius:12px; border:1px solid var(--line-strong);
+    background:#fff; color:var(--ink-2);
+    font-size:13px; font-weight:700; letter-spacing:-0.01em;
+    cursor:pointer;
+    transition:background .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .copy:hover{background:var(--bg-soft); border-color:#A5B4FC; color:var(--accent)}
+  .copy.copied{background:#ECFDF5; border-color:#86EFAC; color:#15803D}
+  .rm-url{margin:10px 2px 0; font-size:11.5px; color:var(--ink-4); letter-spacing:0; line-height:1.5; word-break:break-all}
+
+  .records{margin-top:22px; display:flex; flex-direction:column; gap:14px}
+  .rec{
+    padding:15px 17px;
+    border-radius:15px;
+    background:#fff;
+    border:1px solid #EFE4D2;
+    box-shadow:0 1px 2px rgba(15,23,42,.03);
+  }
+  .rec h3{
+    display:flex; align-items:center; gap:6px;
+    margin:0 0 6px; font-size:13px; font-weight:800; letter-spacing:-0.01em; color:var(--accent);
+  }
+  .rec p{margin:0; color:var(--ink-2); font-size:14px; line-height:1.72; word-break:keep-all}
+  .rec .chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:2px}
+  .rec .kw{
+    display:inline-flex; align-items:center;
+    padding:4px 10px; border-radius:999px;
+    background:var(--cream-2); border:1px solid #F0DFC0;
+    color:#7A5A2E; font-size:12.5px; font-weight:700;
+  }
+  .rec .none{color:var(--ink-4); font-size:13px}
+
+  /* ── 반응형 ── */
+  @media (max-width:1080px){
+    :root{--building-w:100%}
+    .building-wrap{width:calc(100% - 24px)}
+    .rooms{grid-template-columns:repeat(3, minmax(0,1fr))}
+    .room-title{font-size:clamp(24px, 2.7vw, 28px)}
+  }
+  @media (max-width:900px){
+    .hero-art{width:210px; height:140px}
+    .hero h1{font-size:29px}
+  }
+  @media (max-width:760px){
+    .top-actions .link span{display:none}
+    .top-actions .link{padding:0 11px}
+    .page-tag{display:none}
+  }
+  @media (max-width:640px){
+    :root{--topbar-h:58px}
+    .wrap{padding:0 14px}
+    .topbar-inner{padding:0 16px; gap:10px}
+    .hero{padding:22px 2px 2px}
+    .hero-art{display:none}
+    .hero h1{font-size:25px}
+    .hero-sub{font-size:13.5px; margin-top:10px}
+    .hero-chips{margin-top:12px; gap:6px}
+    .chip{padding:5px 10px; font-size:11.5px}
+    .filterbar{margin:14px 0 0; gap:6px}
+    .fchip{height:32px; padding:0 12px; font-size:12px; gap:4px}
+    .fchip b{font-size:10.5px}
+    .stage{padding:12px 0 6px; --ground-h:74px; --walk-h:20px; --pier:8px}
+    .scene{--sky-top:calc(40px + var(--sky-extra, 0) * 54px); border-radius:22px}
+    .sun{width:46px; height:46px; top:12px; right:6%; box-shadow:0 0 0 10px rgba(255,233,159,.20), 0 0 36px 14px rgba(255,226,140,.26)}
+    .cloud.c1{width:72px; height:22px; top:6%; left:3%}
+    .cloud.c1::before{width:32px; height:32px; left:12px; top:-18px}
+    .cloud.c1::after{width:22px; height:22px; left:40px; top:-11px}
+    .cloud.c2{width:58px; height:18px; top:9%; right:17%}
+    .cloud.c2::before{width:26px; height:26px; left:9px; top:-14px}
+    .cloud.c2::after{width:18px; height:18px; left:31px; top:-9px}
+    .cloud.c3{width:56px; height:16px; top:34%; left:1%}
+    .cloud.c3::before{width:22px; height:22px; left:9px; top:-12px}
+    .cloud.c3::after{width:16px; height:16px; left:30px; top:-8px}
+    .cloud.c4{width:64px; height:18px; top:46%; right:1%}
+    .cloud.c4::before{width:26px; height:26px; left:10px; top:-14px}
+    .cloud.c4::after{width:18px; height:18px; left:34px; top:-9px}
+    .cloud.c5{display:none}
+    .birds{top:calc(var(--sky-top) * 0.42); left:auto; right:26%; width:56px; height:24px}
+    .hills{bottom:calc(var(--ground-h) - 8px); height:110px}
+    .hills::before{bottom:-70px; height:150px}
+    .hills::after{bottom:-80px; height:160px}
+    .building-wrap{width:calc(100% - 12px)}
+    .antenna{left:8%; right:auto; width:38px; height:34px}
+    .antenna .mast{height:30px; width:3px; margin-left:-1.5px}
+    .antenna .bar{height:2.5px}
+    .antenna .bar.b1{width:24px; bottom:19px}
+    .antenna .bar.b2{width:15px; bottom:24px}
+    .antenna .tip{width:6px; height:6px; margin-left:-3px}
+    .building{border-radius:18px 18px 12px 12px}
+    .roof-cap{height:10px; background:repeating-linear-gradient(90deg,#D3C7B2 0 8px,#EBE2D2 8px 16px)}
+    .parapet{height:8px; background:repeating-linear-gradient(90deg,#E5D9C3 0 6px,#F3EBDB 6px 12px)}
+    .rooftop{padding:13px 13px 19px; gap:10px}
+    .roof-emoji{width:36px; height:36px; font-size:19px; border-radius:10px}
+    .roof-badge{font-size:15px}
+    .roof-badge b{font-size:18px}
+    .roof-sub{font-size:10.5px}
+    .build-sign{padding:5px 9px; font-size:10.5px; border-radius:9px}
+    .floor{grid-template-columns:34px minmax(0,1fr)}
+    .floor + .floor::before{height:5px}
+    .floor-plate::before{width:28px; height:28px; margin:-14px 0 0 -14px; border-radius:8px}
+    .floor-plate .fp-n{font-size:14px}
+    .floor-plate .fp-u{font-size:9px; margin-top:2px}
+    .rooms-pad{padding:10px 6px 9px 5px}
+    /* 모바일은 3열 정사각형(6칸이면 3+3 두 줄)으로 압축해 층 높이를 줄인다 */
+    .rooms{grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px}
+    .room{padding:8px 5px; gap:3px; border-radius:12px}
+    .room::before{inset:4px; border-radius:8px}
+    .room:hover, .room:focus-visible{transform:translateY(-3px)}
+    .room.pulled{transform:translateY(-3px) scale(.985)}
+    .room-tag{font-size:8px; letter-spacing:.02em; gap:3px; line-height:1.2}
+    .room-tag::before{width:4px; height:4px}
+    .room-title{font-size:clamp(12.5px, 3.6vw, 15px); line-height:1.22; letter-spacing:-0.04em}
+    .room-empty .plus{font-size:18px; margin-bottom:0}
+    .room-empty .room-tag{font-size:8px}
+    .room-empty .room-title{display:none}
+    .entrance{min-height:64px; padding:14px 10px 8px; gap:10px; font-size:11px}
+    .entrance .ent-sub{font-size:10px}
+    .entrance .pot{display:none}
+    .lobby-door{width:40px; height:44px}
+    .lobby-door .awning{left:-3px; right:-3px; height:10px; background:repeating-linear-gradient(90deg,#4F46E5 0 6px,#FFF9EE 6px 12px)}
+    .lobby-door .door-frame{top:9px; padding:2.5px; gap:1.5px}
+    .plinth{height:9px}
+    .ground .curb{height:5px}
+    .ground .lawn{top:calc(var(--walk-h) + 5px)}
+    .ground .steps{width:132px; height:18px; margin-left:-66px; background:linear-gradient(180deg,#F7F2E8 0 5px,#CFC4AF 5px 6px,#F0EADD 6px 11px,#C6BAA4 11px 12px,#E9E2D4 12px 18px)}
+    .ground .bush{height:18px}
+    .ground .b1{left:5%; bottom:12px; width:40px}
+    .ground .b2{right:6%; bottom:12px; width:34px; height:16px}
+    .ground .b3{left:24%; bottom:10px; width:22px; height:12px}
+    .ground .b4{right:25%; bottom:10px; width:24px; height:13px}
+    .ground .flower{font-size:11px}
+    .ground .f1{left:14%; bottom:8px}
+    .ground .f2{display:none}
+    .ground .f3{right:15%; bottom:8px}
+    .ground .f4{display:none}
+    .stage-hint{font-size:11.5px; margin-top:12px}
+    footer{padding:18px 16px 70px; margin-top:30px}
+    .kakao-fab{
+      right:14px; bottom:calc(14px + env(safe-area-inset-bottom, 0px));
+      height:46px; padding:0 15px 0 11px; gap:6px; font-size:13px;
+      box-shadow:0 6px 18px rgba(60,30,30,.22), 0 1px 4px rgba(60,30,30,.12);
+    }
+    .kakao-fab-ic, .kakao-fab-ic svg{width:22px; height:22px}
+
+    .modal{padding:12px 10px; align-items:flex-end}
+    .sheet{max-height:90vh; padding:20px 16px 18px; border-radius:20px 20px 16px 16px}
+    .room-top{gap:14px}
+    .room-cover{flex:0 0 116px; border-radius:14px}
+    .room-cover .noimg{padding:8px; gap:3px}
+    .room-cover .noimg-tag{font-size:8.5px}
+    .room-cover .noimg-title{font-size:15px}
+    .room-meta{padding-right:26px}
+    .room-meta h2{font-size:19px}
+    .rm-summary{font-size:13px; margin-top:6px}
+    .rm-actions{margin-top:14px; flex-direction:column; align-items:stretch; gap:7px}
+    .go{min-height:44px; font-size:13.5px; width:100%}
+    .copy{min-height:42px; font-size:12.5px; width:100%}
+    .rm-url{font-size:11px; margin-top:8px}
+    .records{margin-top:18px; gap:11px}
+    .rec{padding:13px 14px}
+    .rec p{font-size:13.5px}
+  }
+  @media (max-width:380px){
+    .room-cover{flex-basis:96px}
+    .room-cover .noimg-title{font-size:13px}
+    .room-meta h2{font-size:17.5px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important; transition:none !important}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="logo" href="./"><img class="logo-mark" src="files/logo-kimclass.svg" alt="" width="32" height="32"><span class="logo-text">김교실<span class="dot">.</span></span></a>
+    <span class="page-tag">🖥️ 디지털 건물주</span>
+    <div class="top-actions">
+      <a class="link" href="building.html" aria-label="그림책 건물주">🏢 <span>그림책 건물주</span></a>
+      <a class="link" href="./" aria-label="김교실 홈으로">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5"></path><path d="M6.5 9.5V20h11V9.5"></path><path d="M10 20v-5.5h4V20"></path></svg>
+        <span>김교실 홈</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <section class="hero" aria-label="디지털 건물주 소개">
+      <div class="hero-copy">
+        <p class="eyebrow"><i></i>김교실 디지털 아카이브</p>
+        <h1><span class="h-emoji">🖥️</span> 디지털 건물주</h1>
+        <p class="hero-sub">AI 바이브코딩으로 만든 사이트부터 디지털 그림책, 수업에 쓰는 디지털 자료까지 한 층 한 층 모아 두는 건물이에요. 정사각형 방을 콕 누르면 사이트 주소와 사용법, 활용 팁이 함께 열려요.</p>
+        <div class="hero-chips">
+          <span class="chip">🗂 디지털방 <b id="chipRooms">–</b>개</span>
+          <span class="chip">🏗 <b id="chipPerFloor">6</b>칸 모이면 한 층 증축</span>
+          <span class="chip chip-owner">현재 <b id="chipFloors">–</b>층 건물주 🖥️</span>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 270 176" fill="none">
+          <circle cx="206" cy="46" r="66" fill="#EEF2FF"/>
+          <circle cx="50" cy="136" r="30" fill="#FFF1D6" fill-opacity=".9"/>
+          <!-- 2층 -->
+          <rect x="58" y="64" width="154" height="46" rx="8" fill="#FFFDF7" stroke="#C7D2FE" stroke-width="2"/>
+          <rect x="63" y="75" width="20" height="22" rx="5" fill="#B5A3E4"/>
+          <rect x="88" y="75" width="20" height="22" rx="5" fill="#F4C862"/>
+          <rect x="113" y="75" width="20" height="22" rx="5" fill="#F0919B"/>
+          <rect x="138" y="75" width="20" height="22" rx="5" fill="#8DB79A"/>
+          <rect x="163" y="75" width="20" height="22" rx="5" fill="#86A9D8"/>
+          <rect x="188" y="75" width="20" height="22" rx="5" fill="#6BBABD"/>
+          <!-- 1층 -->
+          <rect x="42" y="110" width="186" height="50" rx="8" fill="#FFFDF7" stroke="#C7D2FE" stroke-width="2"/>
+          <rect x="52" y="122" width="24" height="26" rx="6" fill="#5B54E8"/>
+          <rect x="80" y="122" width="24" height="26" rx="6" fill="#F4C862"/>
+          <rect x="109" y="122" width="24" height="26" rx="6" fill="#6BBABD"/>
+          <rect x="137" y="122" width="24" height="26" rx="6" fill="#DD9476"/>
+          <rect x="166" y="122" width="24" height="26" rx="6" fill="#94BFA1"/>
+          <rect x="194" y="122" width="24" height="26" rx="6" fill="#F0919B"/>
+          <!-- 옥상 간판 -->
+          <rect x="82" y="30" width="106" height="34" rx="8" fill="#4F46E5"/>
+          <text x="135" y="52" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff" font-family="Pretendard, sans-serif">디지털 건물주</text>
+          <path d="M232 26v82" stroke="#C7D2FE" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="5 5"/>
+          <path d="M232 26h22" stroke="#C7D2FE" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M254 26v14" stroke="#C7D2FE" stroke-width="2.4" stroke-linecap="round"/>
+          <rect x="242" y="40" width="24" height="18" rx="4" fill="#FFD268"/>
+          <circle cx="24" cy="60" r="4.5" fill="#FFD268"/>
+          <circle cx="250" cy="104" r="3.5" fill="#A5B4FC"/>
+          <path d="M16 42c8-6 18-6 26 0" stroke="#A5B4FC" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </section>
+
+    <div class="filterbar" id="filterbar" role="group" aria-label="방 분류로 골라 보기"></div>
+
+    <section class="stage" aria-label="디지털 방 건물">
+      <div class="stage-loading" id="stageLoading">디지털 방을 짓고 있어요… 🖥️</div>
+      <div class="stage-error" id="stageError" hidden>
+        <b>디지털 방을 불러오지 못했어요</b>
+        <span>잠시 뒤에 다시 열어 주세요. (<code>digital-rooms.json</code> 확인 필요)</span><br>
+        <button type="button" id="retryBtn">다시 불러오기</button>
+      </div>
+      <div class="scene" id="scene" hidden>
+        <div class="sky-deco" aria-hidden="true">
+          <span class="sun"></span>
+          <span class="cloud c5"></span>
+          <span class="cloud c1"></span>
+          <span class="cloud c2"></span>
+          <span class="cloud c3"></span>
+          <span class="cloud c4"></span>
+          <svg class="birds" viewBox="0 0 84 34" fill="none">
+            <path d="M6 18c4-4 8-4 12 0 4-4 8-4 12 0" stroke="#3F5E86" stroke-width="2" stroke-linecap="round"></path>
+            <path d="M40 8c3-3 6-3 9 0 3-3 6-3 9 0" stroke="#3F5E86" stroke-width="1.8" stroke-linecap="round"></path>
+            <path d="M62 24c2.4-2.4 4.8-2.4 7.2 0 2.4-2.4 4.8-2.4 7.2 0" stroke="#3F5E86" stroke-width="1.6" stroke-linecap="round"></path>
+          </svg>
+        </div>
+        <div class="hills" aria-hidden="true"></div>
+        <div class="building-wrap">
+          <span class="antenna" aria-hidden="true"><span class="tip"></span><span class="mast"></span><span class="bar b2"></span><span class="bar b1"></span></span>
+          <div class="building" id="building">
+            <div class="roof-cap" aria-hidden="true"></div>
+            <div class="rooftop">
+              <div class="roof-sign">
+                <span class="roof-emoji" aria-hidden="true">🖥️</span>
+                <div>
+                  <p class="roof-badge">현재 <b id="roofFloors">1</b>층 건물주</p>
+                  <p class="roof-sub" id="roofSub">디지털 방을 짓는 중이에요</p>
+                </div>
+              </div>
+              <span class="build-sign" id="buildSign"><span class="blink" aria-hidden="true">🚧</span> 증축 공사 중</span>
+              <div class="build-progress" aria-hidden="true"><i id="buildBar"></i></div>
+            </div>
+            <div class="parapet" aria-hidden="true"></div>
+            <div class="facade">
+              <div class="floors" id="floors"></div>
+            </div>
+            <div class="entrance">
+              <span class="lobby-door" aria-hidden="true"><span class="awning"></span><span class="door-frame"><i></i><i></i></span></span>
+              <span class="ent-text"><b>1층 입구</b> · 김교실 디지털 건물<span class="ent-sub">방 하나씩 모여 층이 올라가요</span></span>
+              <span class="pot pot-l" aria-hidden="true">🪴</span>
+              <span class="pot pot-r" aria-hidden="true">🪴</span>
+            </div>
+            <div class="plinth" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="ground" aria-hidden="true">
+          <div class="sidewalk"></div>
+          <div class="curb"></div>
+          <div class="lawn"></div>
+          <div class="steps"></div>
+          <span class="bush b1"></span>
+          <span class="bush b2"></span>
+          <span class="bush b3"></span>
+          <span class="bush b4"></span>
+          <span class="flower f1">🌼</span>
+          <span class="flower f2">🌷</span>
+          <span class="flower f3">🌼</span>
+          <span class="flower f4">🌷</span>
+        </div>
+      </div>
+    </section>
+
+    <p class="stage-hint">
+      <span>👆 방을 누르면 사이트 주소·사용법·활용 팁이 열려요</span>
+      <span class="dot-sep" aria-hidden="true">·</span>
+      <span>방이 한 층 가득 차면 위층으로 자동 증축 🏗️</span>
+    </p>
+  </div>
+</main>
+
+<footer>
+  <span class="f-brand">김교실<span class="dot">.</span></span>
+  <div class="f-right">
+    <a href="./">김교실 홈</a>
+    <a href="building.html">🏢 그림책 건물주</a>
+    <a href="https://pf.kakao.com/_qxlsEX/chat" target="_blank" rel="noopener noreferrer">💬 카톡 문의</a>
+    <span>디지털 방은 <code>digital-rooms.json</code>에 차곡차곡 쌓입니다.</span>
+  </div>
+</footer>
+
+<a class="kakao-fab" href="https://pf.kakao.com/_qxlsEX/chat" target="_blank" rel="noopener noreferrer" aria-label="카카오톡 채널로 1:1 문의하기 (새 창)">
+  <span class="kakao-fab-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.2C6.6 3.2 2.2 6.6 2.2 10.8c0 2.7 1.7 5.1 4.3 6.5-.2 1-.7 2.4-1.5 3.4-.2.3 0 .7.4.7 2-.2 3.9-1.1 5.1-1.8.5.1 1 .1 1.5.1 5.4 0 9.8-3.4 9.8-7.6S17.4 3.2 12 3.2Z" fill="#3C1E1E"/><circle cx="8" cy="10.8" r="1.15" fill="#FEE500"/><circle cx="12" cy="10.8" r="1.15" fill="#FEE500"/><circle cx="16" cy="10.8" r="1.15" fill="#FEE500"/></svg></span>
+  <span>카톡 문의</span>
+</a>
+
+<div class="modal" id="roomModal" hidden role="dialog" aria-modal="true" aria-labelledby="rmTitle">
+  <div class="sheet" role="document">
+    <button class="close" id="rmClose" type="button" aria-label="닫기">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
+    </button>
+    <div class="room-top">
+      <div class="room-cover" id="rmCoverBox">
+        <img id="rmCover" alt="" hidden>
+        <span class="noimg" id="rmNoImg" hidden aria-hidden="true">
+          <span class="noimg-tag" id="rmNoImgTag">디지털방</span>
+          <span class="noimg-title" id="rmNoImgTitle"></span>
+        </span>
+      </div>
+      <div class="room-meta">
+        <div class="rm-badges">
+          <span class="loc" id="rmLoc">📍 1층 · 1번 방</span>
+          <span class="cat" id="rmCat">바이브코딩 사이트</span>
+        </div>
+        <h2 id="rmTitle"></h2>
+        <p class="rm-summary" id="rmSummary"></p>
+        <div class="rm-actions">
+          <a class="go" id="rmGo" href="#" target="_blank" rel="noopener noreferrer">
+            <span aria-hidden="true">🔗</span><span>사이트 바로가기</span><span class="arrow" aria-hidden="true">↗</span>
+          </a>
+          <button class="copy" id="rmCopy" type="button"><span aria-hidden="true">📋</span><span id="rmCopyLabel">URL 복사</span></button>
+        </div>
+        <p class="rm-url" id="rmUrl"></p>
+      </div>
+    </div>
+    <div class="records">
+      <section class="rec" id="rmUsageSec">
+        <h3><span aria-hidden="true">🧭</span> 사용법</h3>
+        <p id="rmUsage"></p>
+      </section>
+      <section class="rec" id="rmTipsSec">
+        <h3><span aria-hidden="true">💡</span> 활용 팁</h3>
+        <p id="rmTips"></p>
+      </section>
+      <section class="rec" id="rmTagsSec">
+        <h3><span aria-hidden="true">🏷</span> 태그</h3>
+        <div class="chips" id="rmTags"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var CAT_EMOJI = {
+    "바이브코딩 사이트": "💻",
+    "디지털 그림책": "📖",
+    "디지털 자료": "🗂"
+  };
+  var CAT_ORDER = ["바이브코딩 사이트", "디지털 그림책", "디지털 자료"];
+
+  var state = { all: [], perFloor: 6, floors: 1, filter: "all", lastTrigger: null };
+
+  var el = {
+    loading: document.getElementById("stageLoading"),
+    scene: document.getElementById("scene"),
+    error: document.getElementById("stageError"),
+    retry: document.getElementById("retryBtn"),
+    building: document.getElementById("building"),
+    floors: document.getElementById("floors"),
+    roofFloors: document.getElementById("roofFloors"),
+    roofSub: document.getElementById("roofSub"),
+    buildSign: document.getElementById("buildSign"),
+    buildBar: document.getElementById("buildBar"),
+    chipRooms: document.getElementById("chipRooms"),
+    chipFloors: document.getElementById("chipFloors"),
+    chipPerFloor: document.getElementById("chipPerFloor"),
+    filterbar: document.getElementById("filterbar"),
+    modal: document.getElementById("roomModal"),
+    close: document.getElementById("rmClose"),
+    coverBox: document.getElementById("rmCoverBox"),
+    cover: document.getElementById("rmCover"),
+    noImg: document.getElementById("rmNoImg"),
+    noImgTag: document.getElementById("rmNoImgTag"),
+    noImgTitle: document.getElementById("rmNoImgTitle"),
+    loc: document.getElementById("rmLoc"),
+    cat: document.getElementById("rmCat"),
+    title: document.getElementById("rmTitle"),
+    summary: document.getElementById("rmSummary"),
+    go: document.getElementById("rmGo"),
+    copy: document.getElementById("rmCopy"),
+    copyLabel: document.getElementById("rmCopyLabel"),
+    url: document.getElementById("rmUrl"),
+    usage: document.getElementById("rmUsage"),
+    tips: document.getElementById("rmTips"),
+    tags: document.getElementById("rmTags")
+  };
+
+  /* 분류 짧은 라벨: "바이브코딩 사이트" → "바이브코딩", 디지털 그림책·디지털 자료 등은 그대로 */
+  function catLabel(cat) {
+    var c = String(cat == null ? "" : cat).trim();
+    if (!c) return "";
+    if (c === "바이브코딩 사이트") return "바이브코딩";
+    return c.replace(/\s*사이트$/, "").trim() || c;
+  }
+
+  /* 방 카드 상단 라벨(종류): 분류가 비어 있으면 "디지털 방" */
+  function roomTagLabel(cat) {
+    return catLabel(cat) || "디지털 방";
+  }
+
+  function setText(node, value, fallback) {
+    var s = String(value == null ? "" : value).trim();
+    node.textContent = s || fallback;
+  }
+
+  /* ── 필터 칩 ── */
+  function buildFilterbar() {
+    var seen = [];
+    state.all.forEach(function (r) {
+      var c = String(r.category || "").trim();
+      if (c && seen.indexOf(c) === -1) seen.push(c);
+    });
+    /* 기본 분류는 정해진 순서대로, 나중에 새 분류가 생기면 뒤에 붙인다 */
+    var cats = CAT_ORDER.filter(function (c) { return seen.indexOf(c) !== -1; });
+    seen.forEach(function (c) { if (cats.indexOf(c) === -1) cats.push(c); });
+    el.filterbar.innerHTML = "";
+    var defs = [{ key: "all", label: "전체", emoji: "🏙" }];
+    cats.forEach(function (c) { defs.push({ key: c, label: catLabel(c), emoji: CAT_EMOJI[c] || "🏷" }); });
+
+    defs.forEach(function (d) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "fchip";
+      btn.setAttribute("data-filter", d.key);
+      btn.setAttribute("aria-pressed", "false");
+      var em = document.createElement("span");
+      em.setAttribute("aria-hidden", "true");
+      em.textContent = d.emoji;
+      var lb = document.createElement("span");
+      lb.textContent = d.label;
+      var cnt = document.createElement("b");
+      cnt.textContent = "0";
+      btn.appendChild(em); btn.appendChild(lb); btn.appendChild(cnt);
+      btn.addEventListener("click", function () {
+        if (state.filter === d.key) return;
+        state.filter = d.key;
+        render();
+      });
+      el.filterbar.appendChild(btn);
+    });
+  }
+
+  function updateFilterbar(counts) {
+    Array.prototype.forEach.call(el.filterbar.querySelectorAll(".fchip"), function (btn) {
+      var f = btn.getAttribute("data-filter");
+      var on = f === state.filter;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      var b = btn.querySelector("b");
+      if (b) b.textContent = String(counts[f] != null ? counts[f] : 0);
+    });
+  }
+
+  /* ── 배치 계산 ── */
+  function getFiltered() {
+    if (state.filter === "all") return state.all.slice();
+    return state.all.filter(function (r) { return String(r.category || "").trim() === state.filter; });
+  }
+
+  function buildLayout(list) {
+    var perFloor = state.perFloor;
+    var anyExplicit = list.some(function (r) { return parseInt(r.floor, 10) > 0; });
+    var useExplicit = state.filter === "all" && anyExplicit;
+    var byFloor = {};
+    var maxFloor = 1;
+    list.forEach(function (r, i) {
+      var f;
+      if (useExplicit && parseInt(r.floor, 10) > 0) f = parseInt(r.floor, 10);
+      else f = Math.floor(i / perFloor) + 1;
+      if (!byFloor[f]) byFloor[f] = [];
+      byFloor[f].push({ room: r });
+      if (f > maxFloor) maxFloor = f;
+    });
+    var autoMax = Math.max(1, Math.ceil(list.length / perFloor));
+    if (autoMax > maxFloor) maxFloor = autoMax;
+    return { byFloor: byFloor, floors: Math.max(1, maxFloor) };
+  }
+
+  function makeRoomCard(room, floor, slot) {
+    /* 상단 라벨: 방 종류(바이브코딩 · 디지털 그림책 · 디지털 자료 …) / 그 아래는 사용자가 입력한 제목 */
+    var tagLabel = roomTagLabel(room.category);
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "room";
+    btn.setAttribute("data-id", String(room.id || ""));
+    btn.setAttribute("data-cat", String(room.category || ""));
+    btn.setAttribute("aria-label", tagLabel + " " + (room.title || "") + " — " + floor + "층 " + slot + "번 방, 상세 보기");
+    btn.title = room.title || "";
+
+    /* 이미지 없이 Pretendard 제목만 올라가는 정사각형 방 타일 */
+    var tag = document.createElement("span");
+    tag.className = "room-tag";
+    tag.setAttribute("aria-hidden", "true");
+    tag.textContent = tagLabel;
+    var title = document.createElement("span");
+    title.className = "room-title";
+    title.textContent = room.title || "제목 없는 방";
+
+    btn.appendChild(tag);
+    btn.appendChild(title);
+    btn.addEventListener("click", function () { onRoomClick(btn, room, floor, slot); });
+    return btn;
+  }
+
+  function makeEmptyCard() {
+    var div = document.createElement("div");
+    div.className = "room room-empty";
+    div.setAttribute("aria-hidden", "true");
+    var plus = document.createElement("span");
+    plus.className = "plus";
+    plus.textContent = "+";
+    var tag = document.createElement("span");
+    tag.className = "room-tag";
+    tag.textContent = "빈 방";
+    var title = document.createElement("span");
+    title.className = "room-title";
+    title.textContent = "새 방 준비중";
+    div.appendChild(plus);
+    div.appendChild(tag);
+    div.appendChild(title);
+    return div;
+  }
+
+  /* ── 그리기 ── */
+  function render() {
+    var perFloor = state.perFloor;
+    var list = getFiltered();
+    var layout = buildLayout(list);
+    var floors = layout.floors;
+
+    state.floors = floors;
+
+    var counts = { all: state.all.length };
+    state.all.forEach(function (r) {
+      var c = String(r.category || "").trim();
+      if (c) counts[c] = (counts[c] || 0) + 1;
+    });
+    updateFilterbar(counts);
+
+    el.chipRooms.textContent = list.length;
+    el.chipFloors.textContent = floors;
+    el.chipPerFloor.textContent = perFloor;
+    el.roofFloors.textContent = floors;
+
+    var skyExtra = Math.min(Math.max(0, floors - 1), 4);
+    el.scene.style.setProperty("--sky-extra", String(skyExtra));
+    el.scene.setAttribute("data-sky", floors >= 3 ? "3" : String(Math.min(floors, 2)));
+
+    var filledOnTop = list.length === 0 ? 0 : (list.length % perFloor === 0 ? perFloor : list.length % perFloor);
+    var remain = perFloor - filledOnTop;
+    var subText;
+    if (list.length === 0) {
+      subText = "아직 첫 방을 기다리는 1층 공사 중이에요";
+    } else if (remain === 0) {
+      subText = "꽉 찼어요! 다음 방이 오면 " + (floors + 1) + "층으로 증축돼요";
+    } else {
+      subText = "다음 층까지 " + remain + "칸 남음 · " + (floors + 1) + "층 증축 준비 중";
+    }
+    var filterPrefix = state.filter !== "all" ? "‘" + catLabel(state.filter) + "’ 방만 보기 · " : "";
+    el.roofSub.textContent = filterPrefix + "🗂 디지털방 " + list.length + "개 · " + subText;
+    el.buildBar.style.width = (list.length === 0 ? 4 : Math.round(filledOnTop / perFloor * 100)) + "%";
+
+    if (list.length > 0 && remain === 0) {
+      el.buildSign.innerHTML = '<span class="blink" aria-hidden="true">🎉</span> 다음 방 오면 ' + (floors + 1) + '층 증축!';
+    } else if (list.length === 0) {
+      el.buildSign.innerHTML = '<span class="blink" aria-hidden="true">🚧</span> 1층 공사 중';
+    } else {
+      el.buildSign.innerHTML = '<span class="blink" aria-hidden="true">🚧</span> 증축 공사 중';
+    }
+
+    el.floors.innerHTML = "";
+    var frag = document.createDocumentFragment();
+
+    for (var f = floors; f >= 1; f--) {
+      var floorRooms = layout.byFloor[f] || [];
+
+      var floorEl = document.createElement("section");
+      floorEl.className = "floor";
+      floorEl.setAttribute("data-floor", String(f));
+      floorEl.setAttribute("aria-label", f + "층 디지털 방");
+
+      var plate = document.createElement("div");
+      plate.className = "floor-plate";
+      plate.setAttribute("aria-hidden", "true");
+      var fpN = document.createElement("span"); fpN.className = "fp-n"; fpN.textContent = String(f);
+      var fpU = document.createElement("span"); fpU.className = "fp-u"; fpU.textContent = "층";
+      plate.appendChild(fpN); plate.appendChild(fpU);
+
+      var pad = document.createElement("div");
+      pad.className = "rooms-pad";
+      var grid = document.createElement("div");
+      grid.className = "rooms";
+
+      floorRooms.forEach(function (item, i) {
+        grid.appendChild(makeRoomCard(item.room, f, i + 1));
+      });
+      var blanks = Math.max(0, perFloor - floorRooms.length);
+      for (var b = 0; b < blanks; b++) grid.appendChild(makeEmptyCard());
+
+      pad.appendChild(grid);
+      floorEl.appendChild(plate);
+      floorEl.appendChild(pad);
+      frag.appendChild(floorEl);
+    }
+
+    el.floors.appendChild(frag);
+    el.loading.hidden = true;
+    el.error.hidden = true;
+    el.scene.hidden = false;
+    el.building.hidden = false;
+  }
+
+  /* ── 방 클릭 → 살짝 떠올랐다가 상세 모달 ── */
+  var openTimer = null;
+  function onRoomClick(btn, room, floor, slot) {
+    clearTimeout(openTimer);
+    var prev = el.floors.querySelector(".room.pulled");
+    if (prev && prev !== btn) prev.classList.remove("pulled");
+    btn.classList.add("pulled");
+    state.lastTrigger = btn;
+    openTimer = setTimeout(function () { openModal(room, floor, slot); }, 160);
+  }
+
+  var copyTimer = null;
+
+  function openModal(room, floor, slot) {
+    if (!room) return;
+    el.loc.textContent = "📍 " + floor + "층 · " + slot + "번 방";
+    var cat = String(room.category || "").trim();
+    el.cat.hidden = !cat;
+    el.cat.setAttribute("data-cat", cat);
+    el.cat.textContent = (CAT_EMOJI[cat] ? CAT_EMOJI[cat] + " " : "") + (cat || "");
+    var titleText = room.title || "제목 없는 방";
+    el.title.textContent = titleText;
+    setText(el.summary, room.summary, "");
+    el.summary.hidden = !String(room.summary || "").trim();
+
+    /* 대표 이미지가 있으면 이미지, 없으면 Pretendard 제목 박스 */
+    el.coverBox.setAttribute("data-cat", cat);
+    el.noImgTag.textContent = roomTagLabel(cat);
+    el.noImgTitle.textContent = titleText;
+    var cover = String(room.cover || "").trim();
+    if (cover) {
+      el.cover.hidden = false;
+      el.noImg.hidden = true;
+      el.cover.alt = (room.title || "디지털방") + " 대표 이미지";
+      el.cover.onerror = function () {
+        el.cover.hidden = true;
+        el.noImg.hidden = false;
+      };
+      el.cover.src = cover;
+    } else {
+      el.cover.hidden = true;
+      el.cover.removeAttribute("src");
+      el.noImg.hidden = false;
+    }
+
+    var url = String(room.url || "").trim();
+    var hasUrl = /^https?:\/\//i.test(url);
+    el.go.hidden = !hasUrl;
+    el.copy.hidden = !hasUrl;
+    el.url.hidden = !hasUrl;
+    if (hasUrl) {
+      el.go.href = url;
+      el.url.textContent = url.replace(/^https?:\/\//i, "").replace(/\/$/, "");
+      el.copy.classList.remove("copied");
+      el.copyLabel.textContent = "URL 복사";
+      el.copy.onclick = function () { copyUrl(url); };
+    } else {
+      el.go.removeAttribute("href");
+      el.url.textContent = "";
+      el.copy.onclick = null;
+    }
+
+    setText(el.usage, room.usage, "아직 정리한 사용법이 없어요.");
+    setText(el.tips, room.tips, "아직 정리한 활용 팁이 없어요.");
+
+    el.tags.innerHTML = "";
+    var kws = Array.isArray(room.tags) ? room.tags.slice() : (typeof room.tags === "string" ? room.tags.split(/[,\s#]+/) : []);
+    kws = kws.map(function (k) { return String(k || "").replace(/^#/, "").trim(); }).filter(Boolean);
+    if (kws.length) {
+      kws.forEach(function (k) {
+        var chip = document.createElement("span");
+        chip.className = "kw";
+        chip.textContent = "#" + k;
+        el.tags.appendChild(chip);
+      });
+    } else {
+      var none = document.createElement("span");
+      none.className = "none";
+      none.textContent = "아직 태그가 없어요.";
+      el.tags.appendChild(none);
+    }
+
+    el.modal.hidden = false;
+    document.body.classList.add("locked");
+    document.documentElement.style.overflow = "hidden";
+    el.modal.querySelector(".sheet").scrollTop = 0;
+    setTimeout(function () { el.close.focus(); }, 30);
+  }
+
+  function copyUrl(url) {
+    function done() {
+      el.copy.classList.add("copied");
+      el.copyLabel.textContent = "복사됐어요 ✓";
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(function () {
+        el.copy.classList.remove("copied");
+        el.copyLabel.textContent = "URL 복사";
+      }, 1800);
+    }
+    function fallback() {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = url;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-1000px";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (ok) done();
+      } catch (e) { /* 복사할 수 없으면 아무 일도 하지 않음 */ }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done).catch(fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function closeModal() {
+    if (el.modal.hidden) return;
+    el.modal.hidden = true;
+    document.body.classList.remove("locked");
+    document.documentElement.style.overflow = "";
+    var pulled = el.floors.querySelector(".room.pulled");
+    if (pulled) pulled.classList.remove("pulled");
+    if (state.lastTrigger && document.contains(state.lastTrigger)) state.lastTrigger.focus();
+    state.lastTrigger = null;
+  }
+
+  el.close.addEventListener("click", closeModal);
+  el.modal.addEventListener("click", function (e) {
+    if (e.target === el.modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeModal();
+  });
+
+  function loadRooms() {
+    el.loading.hidden = false;
+    el.error.hidden = true;
+    el.scene.hidden = true;
+    el.building.hidden = true;
+    fetch("digital-rooms.json", { cache: "no-store" })
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        var rooms = (data && Array.isArray(data.rooms)) ? data.rooms : [];
+        rooms = rooms.filter(function (r) { return r && (r.title || r.id); });
+        var perFloor = parseInt(data && data.perFloor, 10);
+        if (!perFloor || perFloor < 1) perFloor = 6;
+        if (perFloor > 8) perFloor = 8;
+        state.all = rooms;
+        state.perFloor = perFloor;
+        state.filter = "all";
+        buildFilterbar();
+        render();
+      })
+      .catch(function () {
+        el.loading.hidden = true;
+        el.error.hidden = false;
+      });
+  }
+  el.retry.addEventListener("click", loadRooms);
+  loadRooms();
+})();
+</script>
+</body>
+</html>
