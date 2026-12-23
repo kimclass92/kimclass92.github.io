@@ -413,6 +413,7 @@ def build_page(p, pid):
     rows.append('<meta name="twitter:card" content="summary_large_image">')
     rows.append('<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">')
     rows.append('<link rel="stylesheet" href="seo.css">')
+    rows.append('<link rel="stylesheet" href="/assets/lightbox.css">')
     rows.append('<link rel="icon" href="/favicon.svg" type="image/svg+xml">')
     rows.append('<script type="application/ld+json">%s</script>' % jsonld_text)
     rows.append('</head>')
@@ -490,6 +491,7 @@ def build_page(p, pid):
     rows.append('</main>')
     rows.append('<footer class="site-foot">© 김교실 · <a href="%s" target="_blank" rel="noopener noreferrer">💬 카카오톡 1:1 문의</a></footer>' % esc(KAKAO_CHAT))
     rows.append(KAKAO_FAB_HTML)
+    rows.append('<script src="/assets/lightbox.js" defer></script>')
     rows.append('</body>')
     rows.append('</html>')
     return "\n".join(rows) + "\n"

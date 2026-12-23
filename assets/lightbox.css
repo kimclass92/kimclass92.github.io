@@ -1,0 +1,106 @@
+/* 김교실 공용 이미지 확대 뷰어 (라이트박스) — 홈 모달·개별 글 페이지에서 함께 사용 */
+html.kc-lb-open,
+html.kc-lb-open body { overflow: hidden !important; }
+
+/* 확대해서 볼 수 있는 이미지에 돋보기 커서 */
+.content figure.body-img img,
+.content img,
+.previews .pgrid img,
+.pgrid img,
+img.cover,
+.body-text figure.body-img a,
+.pitem,
+#mCoverImg { cursor: zoom-in; }
+
+#kcLightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  background: rgba(8, 12, 24, .95);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y pinch-zoom;
+  -webkit-tap-highlight-color: transparent;
+}
+#kcLightbox[hidden] { display: none; }
+
+#kcLightbox .kc-lb-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) calc(env(safe-area-inset-right, 0px) + 12px) 12px calc(env(safe-area-inset-left, 0px) + 12px);
+  background: linear-gradient(to bottom, rgba(8, 12, 24, .9) 0%, rgba(8, 12, 24, .55) 70%, rgba(8, 12, 24, 0) 100%);
+  pointer-events: none;
+}
+#kcLightbox .kc-lb-bar button {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  min-width: 44px;
+  padding: 0 16px;
+  border: 1.5px solid rgba(255, 255, 255, .55);
+  border-radius: 999px;
+  background: rgba(15, 23, 42, .92);
+  color: #FFFFFF;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .45);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .12s ease, background .16s ease;
+}
+#kcLightbox .kc-lb-bar button:hover { background: rgba(30, 41, 59, .96); }
+#kcLightbox .kc-lb-bar button:active { transform: scale(.97); }
+#kcLightbox .kc-lb-bar button:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }
+#kcLightbox .kc-lb-bar .kc-lb-close {
+  background: #DC2626;
+  border-color: rgba(255, 255, 255, .65);
+}
+#kcLightbox .kc-lb-bar .kc-lb-close:hover { background: #B91C1C; }
+
+#kcLightbox .kc-lb-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(env(safe-area-inset-top, 0px) + 70px) 10px calc(env(safe-area-inset-bottom, 0px) + 14px);
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+#kcLightbox .kc-lb-stage img {
+  display: block;
+  margin: auto;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100vh - 110px);
+  max-height: calc(100dvh - 110px);
+  object-fit: contain;
+  border-radius: 8px;
+  background: #FFFFFF;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .5);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+@media (max-width: 480px) {
+  #kcLightbox .kc-lb-bar button { padding: 0 14px; font-size: 15px; }
+  #kcLightbox .kc-lb-stage { padding-left: 6px; padding-right: 6px; }
+}
