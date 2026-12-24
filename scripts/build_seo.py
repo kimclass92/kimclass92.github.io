@@ -364,7 +364,7 @@ def site_path(path):
     path = str(path).strip()
     if path.startswith("http://") or path.startswith("https://"):
         return path
-    return "/" + quote(path.lstrip("/"), safe="/-._~")
+    return "/" + quote(path.lstrip("/"), safe="/-._~?=&")  # ?v=2 같은 쿼리(캐시 버스팅)는 그대로 둔다
 
 
 def build_page(p, pid):
