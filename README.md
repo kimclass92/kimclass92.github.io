@@ -1,7 +1,11 @@
 # 김교실
 
 수업 자료와 놀이 아이디어, 교실 이야기를 모아 두는 공간입니다.
-GitHub Pages로 서비스되며, 주소는 **https://kimclass92.github.io** 입니다.
+GitHub Pages로 서비스합니다.
+
+- **홈페이지:** <https://kimclass92.github.io/>
+- **전체 글 목록:** <https://kimclass92.github.io/archive.html>
+- **RSS 구독:** <https://kimclass92.github.io/feed.xml>
 
 ## 폴더 구조
 
