@@ -9,9 +9,15 @@
   2. posts/{id}.html 생성 (메타태그, Open Graph, Twitter Card, JSON-LD Article, 시맨틱 본문,
      미리보기 이미지, 첨부파일 다운로드 링크, "김교실 홈에서 보기" 버튼 — 자동 리다이렉트 없음)
   3. posts/ 안에 posts.json에 없는 고아 HTML 정리
-  4. 루트 sitemap.xml 자동 갱신 (사이트 루트 + 모든 posts/{id}.html)
-  5. robots.txt에 Sitemap 줄과 /posts/ 허용 여부 확인·보정
+  4. 루트 sitemap.xml 자동 갱신 (사이트 루트 + archive.html + 고정 페이지 + 모든 posts/{id}.html)
+  5. robots.txt에 Sitemap 줄과 /posts/·feed.xml·archive.html 허용 여부 확인·보정
   6. posts/seo.css(공용 스타일)가 없으면 생성
+  7. feed.xml (RSS 2.0) 자동 생성 — posts.json 전체 글 최신순
+  8. archive.html (전체 글 목록 허브) 자동 생성 — 분류별 정적 <a href> 링크
+  9. index.html의 SEO 블록(<!-- SEO:HEAD:START --> … <!-- SEO:HEAD:END -->,
+     <!-- SEO:NOSCRIPT:START --> … <!-- SEO:NOSCRIPT:END -->)을 마커 사이만 교체(idempotent):
+     RSS 자동발견 링크, WebSite+SearchAction JSON-LD, 크롤러용 <noscript> 전체 글 링크
+ 10. 개별 글 페이지에 같은 분류·공통 태그 기준 관련 글 4~6편 정적 링크(related-posts) 삽입
 
 사용법: python3 scripts/build_seo.py
 """
@@ -20,6 +26,8 @@ import html
 import os
 import re
 import sys
+from datetime import datetime, timedelta, timezone
+from email.utils import format_datetime
 from pathlib import Path
 from urllib.parse import quote
 
@@ -36,15 +44,28 @@ KAKAO_FAB_HTML = ('<a class="kakao-fab" href="%s" target="_blank" rel="noopener 
                   '<span class="kakao-fab-ic" aria-hidden="true">%s</span><span>카톡 문의</span></a>') % (KAKAO_CHAT, KAKAO_BUBBLE_SVG)
 
 POSTS_JSON = ROOT / "posts.json"
+CONFIG_JSON = ROOT / "config.json"
 POSTS_DIR = ROOT / "posts"
 SITEMAP = ROOT / "sitemap.xml"
 ROBOTS = ROOT / "robots.txt"
-# 사이트 루트·글 페이지 외에 사이트맵에 항상 넣는 고정 페이지 (경로, changefreq, priority)
+FEED = ROOT / "feed.xml"
+ARCHIVE = ROOT / "archive.html"
+INDEX_HTML = ROOT / "index.html"
+# 사이트 루트·글 페이지 외에 사이트맵에 항상 넣는 고정 페이지 (경로, changefreq, priority[, lastmod])
 FIXED_PAGES = [
-    ("building.html", "weekly", "0.9"),
-    ("digital-building.html", "weekly", "0.9"),
+    ("archive.html", "daily", "0.9", "latest"),
+    ("building.html", "weekly", "0.9", None),
+    ("digital-building.html", "weekly", "0.9", None),
 ]
 SEO_CSS = POSTS_DIR / "seo.css"
+
+# index.html에서 build_seo.py가 관리하는 영역의 마커 (마커 사이만 다시 쓴다)
+INDEX_HEAD_START = "<!-- SEO:HEAD:START -->"
+INDEX_HEAD_END = "<!-- SEO:HEAD:END -->"
+INDEX_NOSCRIPT_START = "<!-- SEO:NOSCRIPT:START -->"
+INDEX_NOSCRIPT_END = "<!-- SEO:NOSCRIPT:END -->"
+INDEX_DESCRIPTION = "유치원 수업 자료와 놀이 아이디어, 교육정보를 모아 두는 교사 자료 아카이브"
+DEFAULT_CATEGORIES = ["공지·안내", "수업 자료", "놀이 아이디어", "교육정보", "수다방"]
 
 URL_RE = re.compile(r'https?://[^\s<>"\']+')
 PID_RE = re.compile(r"^[A-Za-z0-9_.-]{3,64}$")
@@ -367,7 +388,7 @@ def site_path(path):
     return "/" + quote(path.lstrip("/"), safe="/-._~?=&")  # ?v=2 같은 쿼리(캐시 버스팅)는 그대로 둔다
 
 
-def build_page(p, pid):
+def build_page(p, pid, all_items=None):
     title = str(p.get("title") or "제목 없음").strip()
     date = str(p.get("date") or "").strip()
     category = str(p.get("category") or "").strip()
@@ -405,6 +426,7 @@ def build_page(p, pid):
     rows.append('<meta name="description" content="%s">' % esc(desc))
     rows.append('<meta name="keywords" content="%s">' % esc(keywords))
     rows.append('<link rel="canonical" href="%s">' % esc(canonical))
+    rows.append('<link rel="alternate" type="application/rss+xml" title="김교실" href="%s/feed.xml">' % SITE)
     rows.append('<meta property="og:type" content="article">')
     rows.append('<meta property="og:title" content="%s">' % esc(og_title))
     rows.append('<meta property="og:description" content="%s">' % esc(short_desc))
@@ -484,17 +506,397 @@ def build_page(p, pid):
                     ('<span class="fsize">%s</span>' % esc(size)) if size else ""))
         rows.append('<section class="attachments" aria-labelledby="files-title"><h2 id="files-title">첨부 자료</h2><ul class="filelist">%s</ul></section>' % "".join(items))
 
+    rel_html = related_section(p, pid, all_items)
+    if rel_html:
+        rows.append(rel_html)
+
     rows.append('<div class="cta-row"><a class="home-btn big" href="%s">김교실 홈에서 보기</a>'
                 '<a class="kakao-cta" href="%s" target="_blank" rel="noopener noreferrer">%s1:1 문의하기</a></div>' % (
                     esc(home_url), esc(KAKAO_CHAT), KAKAO_BUBBLE_SVG))
     rows.append('</article>')
     rows.append('</main>')
-    rows.append('<footer class="site-foot">© 김교실 · <a href="%s" target="_blank" rel="noopener noreferrer">💬 카카오톡 1:1 문의</a></footer>' % esc(KAKAO_CHAT))
+    rows.append('<footer class="site-foot">© 김교실 · <a href="/archive.html">전체 글 목록</a> · <a href="/feed.xml">RSS</a> · <a href="%s" target="_blank" rel="noopener noreferrer">💬 카카오톡 1:1 문의</a></footer>' % esc(KAKAO_CHAT))
     rows.append(KAKAO_FAB_HTML)
     rows.append('<script src="/assets/lightbox.js" defer></script>')
     rows.append('</body>')
     rows.append('</html>')
     return "\n".join(rows) + "\n"
+
+
+# ──────────────────────────────────────────────────────────────
+# 관련 글 (같은 분류 · 공통 태그 기준 정적 링크 4~6편)
+# ──────────────────────────────────────────────────────────────
+GENERIC_TAGS = {"김교실", "유치원", "어린이집", "자료", "활동지", "수업자료", "수다방", "pdf", "누리과정", "유아"}
+
+
+def short_date(date_str):
+    m = re.match(r"^(\d{4})-(\d{1,2})-(\d{1,2})", str(date_str or ""))
+    if not m:
+        return str(date_str or "")
+    return "%s.%02d.%02d" % (m.group(1), int(m.group(2)), int(m.group(3)))
+
+
+def _tag_list(p):
+    return [re.sub(r"\s+", " ", str(t)).strip() for t in (p.get("tags") or []) if str(t).strip()]
+
+
+def _title_words(s):
+    return set(w.lower() for w in re.findall(r"[가-힣A-Za-z0-9]{2,}", str(s or "")))
+
+
+def related_for(p, pid, items, limit=6, minimum=4):
+    """같은 분류(+3)·공통 태그(의미 있는 태그 +4) · 공통 quick 칩 · 제목 단어가 겹치는 글을 골라 4~6편."""
+    if not items:
+        return []
+    cat = str(p.get("category") or "").strip()
+    tags = set(t.lower() for t in _tag_list(p))
+    quick = set(str(q) for q in (p.get("quick") or []) if str(q).strip())
+    words = _title_words(p.get("title"))
+    scored = []
+    for op, opid in items:
+        if opid == pid:
+            continue
+        ocat = str(op.get("category") or "").strip()
+        otags = set(t.lower() for t in _tag_list(op))
+        shared = tags & otags
+        meaningful = sum(1 for t in shared if t not in GENERIC_TAGS)
+        generic = len(shared) - meaningful
+        score = meaningful * 4 + generic
+        if cat and ocat == cat:
+            score += 3
+        oquick = set(str(q) for q in (op.get("quick") or []) if str(q).strip())
+        score += len(quick & oquick)
+        score += min(6, len(words & _title_words(op.get("title")))) * 2
+        scored.append((score, str(op.get("date") or ""), opid, op))
+    scored.sort(key=lambda t: (t[0], t[1], t[2]), reverse=True)
+    picked = [t for t in scored if t[0] > 0][:limit]
+    picked_ids = set(t[2] for t in picked)
+    if len(picked) < minimum:
+        # 관련도 높은 글이 부족하면 같은 분류 최신 글 → 그래도 부족하면 전체 최신 글로 채운다
+        fillers = [t for t in scored if t[2] not in picked_ids]
+        fillers.sort(key=lambda t: (str(t[3].get("category") or "").strip() == cat, t[1], t[2]), reverse=True)
+        picked.extend(fillers[: minimum - len(picked)])
+    return [(t[3], t[2]) for t in picked]
+
+
+def related_section(p, pid, items):
+    rel = related_for(p, pid, items)
+    if not rel:
+        return ""
+    rows = ['<section class="related-posts" aria-labelledby="related-title">',
+            '<h2 id="related-title">같이 보면 좋은 자료</h2>',
+            '<ul class="rel-list">']
+    for rp, rid in rel:
+        rtitle = str(rp.get("title") or "제목 없음").strip()
+        rcat = str(rp.get("category") or "").strip()
+        rdate = str(rp.get("date") or "").strip()
+        rows.append('<li><a href="/posts/%s.html"><span class="rel-cat">%s</span>'
+                    '<span class="rel-title">%s</span>'
+                    '<time class="rel-date" datetime="%s">%s</time></a></li>' % (
+                        quote(rid, safe="-._~"), esc(rcat), esc(rtitle), esc(rdate), esc(short_date(rdate))))
+    rows.append('</ul></section>')
+    return "\n".join(rows)
+
+
+# ──────────────────────────────────────────────────────────────
+# 분류 · RSS · 전체 글 목록(archive) · index.html SEO 블록
+# ──────────────────────────────────────────────────────────────
+def load_categories():
+    try:
+        cfg = json.loads(CONFIG_JSON.read_text(encoding="utf-8"))
+        cats = [str(c).strip() for c in (cfg.get("categories") or []) if str(c).strip()]
+        if cats:
+            return cats
+    except Exception:
+        pass
+    return list(DEFAULT_CATEGORIES)
+
+
+def _ordered(items):
+    seen = set()
+    out = []
+    for p, pid in sorted(items, key=lambda t: (str(t[0].get("date") or ""), t[1]), reverse=True):
+        if pid in seen:
+            continue
+        seen.add(pid)
+        out.append((p, pid))
+    return out
+
+
+def rfc822_date(date_str, hour=9):
+    m = re.match(r"^(\d{4})-(\d{1,2})-(\d{1,2})", str(date_str or ""))
+    if not m:
+        return ""
+    dt = datetime(int(m.group(1)), int(m.group(2)), int(m.group(3)), hour, 0, 0,
+                  tzinfo=timezone(timedelta(hours=9)))
+    return format_datetime(dt)
+
+
+def feed_summary(p):
+    ex = clean_plain(p.get("excerpt") or "")
+    if ex:
+        return clamp_summary(ex, 80, 300)
+    return clamp_summary(clean_plain(p.get("body") or ""), 80, 300)
+
+
+def build_feed(items):
+    """RSS 2.0 — posts.json 전체 글을 최신순으로."""
+    ordered = _ordered(items)
+    last = str(ordered[0][0].get("date") or "").strip() if ordered else ""
+    rows = ['<?xml version="1.0" encoding="UTF-8"?>',
+            '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+            '<channel>',
+            '<title>김교실 — 유치원 수업 자료 · 놀이 아이디어</title>',
+            '<link>%s/</link>' % SITE,
+            '<atom:link href="%s/feed.xml" rel="self" type="application/rss+xml"/>' % SITE,
+            '<description>유치원 수업 자료와 놀이 아이디어, 교육정보를 모아 두는 교사 자료 아카이브 김교실</description>',
+            '<language>ko-KR</language>',
+            '<copyright>© 김교실</copyright>',
+            '<generator>김교실 build_seo.py</generator>']
+    if last:
+        rows.append('<lastBuildDate>%s</lastBuildDate>' % xml_escape(rfc822_date(last)))
+    for p, pid in ordered:
+        title = str(p.get("title") or "제목 없음").strip()
+        link = "%s/posts/%s.html" % (SITE, quote(pid, safe="-._~"))
+        rows.append('<item>')
+        rows.append('  <title>%s</title>' % xml_escape(title))
+        rows.append('  <link>%s</link>' % xml_escape(link))
+        rows.append('  <guid isPermaLink="true">%s</guid>' % xml_escape(link))
+        d = rfc822_date(p.get("date"))
+        if d:
+            rows.append('  <pubDate>%s</pubDate>' % d)
+        cat = str(p.get("category") or "").strip()
+        if cat:
+            rows.append('  <category>%s</category>' % xml_escape(cat))
+        rows.append('  <description>%s</description>' % xml_escape(feed_summary(p)))
+        rows.append('</item>')
+    rows.append('</channel>')
+    rows.append('</rss>')
+    return "\n".join(rows) + "\n"
+
+
+ARCHIVE_CSS = """
+.arch-crumb{font-size:12.5px;color:var(--ink-4);margin:0 0 14px;display:flex;gap:6px;align-items:center}
+.arch-crumb a{color:var(--accent);font-weight:600}
+.arch-head h1{margin:0 0 8px;font-size:clamp(24px,4vw,32px);line-height:1.35;font-weight:800;letter-spacing:-.03em}
+.arch-intro{margin:0 0 20px;color:var(--ink-3);font-size:14px;line-height:1.75;word-break:keep-all}
+.arch-intro b{color:var(--accent);font-weight:800}
+.arch-intro a{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.arch-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px;padding:0;border:0}
+.arch-tabs a{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--accent-2);font-size:13.5px;font-weight:700;transition:background .16s ease}
+.arch-tabs a:hover{background:#E0E7FF}
+.arch-tabs a b{font-size:12px;font-weight:700;color:var(--accent)}
+.arch-sec{margin-top:26px;padding-top:20px}
+.arch-sec h2{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:19px;font-weight:800;letter-spacing:-.025em}
+.arch-count{font-size:12.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:999px;padding:2px 9px}
+.arch-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.arch-item{padding:12px 15px;border:1px solid var(--line);border-radius:12px;background:#fff;transition:border-color .16s ease}
+.arch-item:hover{border-color:var(--accent-line)}
+.arch-item-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.arch-link{flex:1;min-width:0;font-size:16px;font-weight:700;color:var(--ink);line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+.arch-link:hover{color:var(--accent)}
+.arch-pin{flex:0 0 auto;font-size:11.5px;font-weight:700;color:#B45309;background:#FEF3C7;border-radius:999px;padding:1px 8px}
+.arch-date{flex:0 0 auto;font-size:12.5px;color:var(--ink-4);white-space:nowrap}
+.arch-sum{margin:4px 0 0;font-size:13.5px;color:var(--ink-3);line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+.arch-tags{margin:5px 0 0;font-size:12px;color:var(--ink-4);font-weight:600}
+.arch-foot{margin:36px 0 0;text-align:center}
+@media (max-width:640px){
+  .arch-item{padding:11px 12px}
+  .arch-link{font-size:15px}
+  .arch-date{margin-left:auto}
+}
+"""
+
+
+def build_archive(items):
+    """전체 글 목록 허브 — 분류별로 모든 글의 정적 <a href> 링크·날짜·한 줄 요약."""
+    categories = load_categories()
+    ordered = _ordered(items)
+    groups = []
+    used = set()
+    for c in categories:
+        g = [t for t in ordered if str(t[0].get("category") or "").strip() == c]
+        if g:
+            used.add(c)
+            groups.append((c, g))
+    for p, pid in ordered:
+        c = str(p.get("category") or "").strip() or "기타"
+        if c not in used and all(c != gc for gc, _ in groups):
+            used.add(c)
+            groups.append((c, [t for t in ordered if (str(t[0].get("category") or "").strip() or "기타") == c]))
+    for _, g in groups:
+        g.sort(key=lambda t: (1 if t[0].get("pinned") else 0, str(t[0].get("date") or ""), t[1]), reverse=True)
+    total = len(ordered)
+    latest = str(ordered[0][0].get("date") or "").strip() if ordered else ""
+    latest_text = fmt_date(latest)
+    canonical = SITE + "/archive.html"
+    page_title = "전체 글 목록 | %s — %s" % (SITE_NAME, SITE_TAGLINE)
+    desc = ("김교실에 올라온 유치원 수업 자료·놀이 아이디어·교육정보·수다방 글 %d편을 "
+            "분류별로 모은 전체 글 목록입니다." % total)
+    ld = {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": "김교실 전체 글 목록",
+        "url": canonical,
+        "description": desc,
+        "inLanguage": "ko-KR",
+        "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": SITE + "/"},
+        "mainEntity": {
+            "@type": "ItemList",
+            "numberOfItems": total,
+            "itemListElement": [
+                {"@type": "ListItem", "position": i, "url": "%s/posts/%s.html" % (SITE, quote(pid, safe="-._~")),
+                 "name": str(p.get("title") or "").strip()}
+                for i, (p, pid) in enumerate(ordered, 1)
+            ],
+        },
+    }
+    ld_text = json.dumps(ld, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    og_image = DEFAULT_OG_IMAGE
+
+    rows = []
+    rows.append('<!DOCTYPE html>')
+    rows.append('<html lang="ko">')
+    rows.append('<head>')
+    rows.append('<meta charset="utf-8">')
+    rows.append('<meta name="viewport" content="width=device-width,initial-scale=1">')
+    rows.append('<title>%s</title>' % esc(page_title))
+    rows.append('<meta name="description" content="%s">' % esc(desc))
+    rows.append('<meta name="keywords" content="김교실, 전체 글 목록, 유치원 수업 자료, 놀이 아이디어, 교육정보, 누리과정">')
+    rows.append('<meta name="robots" content="index, follow">')
+    rows.append('<link rel="canonical" href="%s">' % esc(canonical))
+    rows.append('<link rel="alternate" type="application/rss+xml" title="김교실" href="%s/feed.xml">' % SITE)
+    rows.append('<meta property="og:type" content="website">')
+    rows.append('<meta property="og:site_name" content="김교실">')
+    rows.append('<meta property="og:locale" content="ko_KR">')
+    rows.append('<meta property="og:title" content="%s">' % esc("전체 글 목록 | " + SITE_NAME))
+    rows.append('<meta property="og:description" content="%s">' % esc(desc))
+    rows.append('<meta property="og:image" content="%s">' % esc(og_image))
+    rows.append('<meta property="og:url" content="%s">' % esc(canonical))
+    rows.append('<meta name="twitter:card" content="summary_large_image">')
+    rows.append('<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">')
+    rows.append('<link rel="stylesheet" href="/posts/seo.css">')
+    rows.append('<link rel="icon" href="/favicon.svg" type="image/svg+xml">')
+    rows.append('<script type="application/ld+json">%s</script>' % ld_text)
+    rows.append('<style>%s</style>' % ARCHIVE_CSS)
+    rows.append('</head>')
+    rows.append('<body>')
+    rows.append('<header class="topbar"><a class="logo" href="/"><img class="logo-mark" src="/files/logo-kimclass.svg" alt="" width="32" height="32">김교실<span class="dot">.</span></a><a class="home-btn" href="/">김교실 홈으로</a></header>')
+    rows.append('<main class="page archive" style="max-width:960px">')
+    rows.append('<nav class="arch-crumb" aria-label="현재 위치"><a href="/">김교실 홈</a><span aria-hidden="true">›</span><span>전체 글 목록</span></nav>')
+    rows.append('<header class="arch-head">')
+    rows.append('<h1>김교실 전체 글 목록</h1>')
+    intro_extra = ('최근 업데이트 <time datetime="%s">%s</time> · ' % (esc(latest), esc(latest_text))) if latest else ""
+    rows.append('<p class="arch-intro">김교실에 올라온 자료 <b>%d</b>편을 분류별로 모았어요. %s<a href="feed.xml">RSS 피드로 구독하기</a></p>' % (total, intro_extra))
+    rows.append('</header>')
+    rows.append('<nav class="arch-tabs" aria-label="분류별 바로가기">')
+    for i, (c, g) in enumerate(groups, 1):
+        rows.append('<a href="#cat-%d">%s <b>%d</b></a>' % (i, esc(c), len(g)))
+    rows.append('</nav>')
+    for i, (c, g) in enumerate(groups, 1):
+        rows.append('<section class="arch-sec" id="cat-%d" aria-labelledby="cat-%d-title">' % (i, i))
+        rows.append('<h2 id="cat-%d-title">%s <span class="arch-count">%d편</span></h2>' % (i, esc(c), len(g)))
+        rows.append('<ul class="arch-list">')
+        for p, pid in g:
+            title = str(p.get("title") or "제목 없음").strip()
+            date = str(p.get("date") or "").strip()
+            summary = clamp_summary(clean_plain(p.get("excerpt") or "") or clean_plain(p.get("body") or ""), 60, 120)
+            tags = _tag_list(p)
+            pin = '<span class="arch-pin">📌 고정</span>' if p.get("pinned") else ""
+            rows.append('<li class="arch-item">')
+            rows.append('<div class="arch-item-row">%s<a class="arch-link" href="posts/%s.html">%s</a>'
+                        '<time class="arch-date" datetime="%s">%s</time></div>' % (
+                            pin, quote(pid, safe="-._~"), esc(title), esc(date), esc(short_date(date))))
+            if summary:
+                rows.append('<p class="arch-sum">%s</p>' % esc(summary))
+            if tags:
+                rows.append('<p class="arch-tags">%s</p>' % " ".join("#%s" % esc(t) for t in tags))
+            rows.append('</li>')
+        rows.append('</ul>')
+        rows.append('</section>')
+    rows.append('<p class="arch-foot"><a class="home-btn big" href="/">김교실 홈으로 가기</a></p>')
+    rows.append('</main>')
+    rows.append('<footer class="site-foot">© 김교실 · <a href="/">김교실 홈</a> · <a href="/feed.xml">RSS</a> · <a href="%s" target="_blank" rel="noopener noreferrer">💬 카카오톡 1:1 문의</a></footer>' % esc(KAKAO_CHAT))
+    rows.append(KAKAO_FAB_HTML)
+    rows.append('</body>')
+    rows.append('</html>')
+    return "\n".join(rows) + "\n"
+
+
+def index_jsonld():
+    ld = {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": SITE_NAME,
+        "alternateName": "김교실 유치원 수업 자료",
+        "url": SITE + "/",
+        "description": INDEX_DESCRIPTION,
+        "inLanguage": "ko-KR",
+        "potentialAction": {
+            "@type": "SearchAction",
+            "target": {"@type": "EntryPoint", "urlTemplate": SITE + "/?q={search_term_string}"},
+            "query-input": "required name=search_term_string",
+        },
+    }
+    return json.dumps(ld, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+
+
+def _upsert_block(text, start, end, block, before_tag):
+    if start in text and end in text and text.index(end, text.index(start)) > text.index(start):
+        s = text.index(start)
+        e = text.index(end, s) + len(end)
+        return text[:s] + block + text[e:], True
+    idx = text.rfind(before_tag)
+    if idx < 0:
+        return text, False
+    return text[:idx] + block + "\n" + text[idx:], True
+
+
+def update_index_html(items):
+    """index.html의 마커 사이 SEO 블록만 다시 쓴다 (나머지 본문·디자인·스크립트는 그대로)."""
+    if not INDEX_HTML.exists():
+        return "index.html 없음"
+    text = INDEX_HTML.read_text(encoding="utf-8")
+    head_block = "\n".join([
+        INDEX_HEAD_START,
+        '<link rel="alternate" type="application/rss+xml" title="김교실" href="%s/feed.xml">' % SITE,
+        '<script type="application/ld+json">%s</script>' % index_jsonld(),
+        '<style>.seo-noscript{max-width:960px;margin:0 auto;padding:24px 20px 8px;font-size:14px;line-height:1.8;color:#334155}'
+        '.seo-noscript h2{margin:0 0 6px;font-size:18px;font-weight:800;color:#0F172A}'
+        '.seo-noscript p{margin:0 0 12px;color:#475569;word-break:keep-all}'
+        '.seo-noscript a{color:#4F46E5;text-decoration:underline;text-underline-offset:2px}'
+        '.seo-noscript ul{list-style:none;margin:0;padding:0;border-top:1px solid #E2E8F0}'
+        '.seo-noscript li{padding:8px 0;border-bottom:1px solid #EEF2F6;word-break:keep-all}'
+        '.seo-noscript li span{color:#94A3B8;font-size:12.5px;margin-left:6px;white-space:nowrap}</style>',
+        INDEX_HEAD_END,
+    ])
+    ordered = _ordered(items)
+    ns = [INDEX_NOSCRIPT_START,
+          '<noscript>',
+          '<div class="seo-noscript">',
+          '<h2>김교실 전체 글 목록</h2>',
+          '<p>김교실에 올라온 유치원 수업 자료·놀이 아이디어·교육정보 <b>%d</b>편을 모두 정리했어요. '
+          '<a href="archive.html">전체 글 목록 페이지</a>에서 분류별로 볼 수 있고, '
+          '<a href="feed.xml">RSS 피드</a>로 새 글을 받아 볼 수도 있어요.</p>' % len(ordered),
+          '<ul>']
+    for p, pid in ordered:
+        title = str(p.get("title") or "제목 없음").strip()
+        date = str(p.get("date") or "").strip()
+        ns.append('<li><a href="posts/%s.html">%s</a><span>%s</span></li>' % (
+            quote(pid, safe="-._~"), esc(title), esc(short_date(date))))
+    ns.extend(['</ul>', '</div>', '</noscript>', INDEX_NOSCRIPT_END])
+    body_block = "\n".join(ns)
+
+    new_text, ok1 = _upsert_block(text, INDEX_HEAD_START, INDEX_HEAD_END, head_block, "</head>")
+    if not ok1:
+        return "index.html 마커 위치를 찾지 못함 (변경 없음)"
+    new_text, ok2 = _upsert_block(new_text, INDEX_NOSCRIPT_START, INDEX_NOSCRIPT_END, body_block, "</body>")
+    if not ok2:
+        return "index.html </body> 위치를 찾지 못함 (변경 없음)"
+    if new_text != text:
+        INDEX_HTML.write_text(new_text, encoding="utf-8")
+        return "갱신"
+    return "변경 없음"
 
 
 # ──────────────────────────────────────────────────────────────
@@ -579,6 +981,19 @@ section h2::before{content:"";width:8px;height:8px;border-radius:999px;backgroun
   .kakao-fab{right:14px;bottom:calc(14px + env(safe-area-inset-bottom, 0px));height:46px;padding:0 15px 0 11px;gap:6px;font-size:13px;box-shadow:0 6px 18px rgba(60,30,30,.22),0 1px 4px rgba(60,30,30,.12)}
   .kakao-fab-ic,.kakao-fab-ic svg{width:22px;height:22px}
 }
+/* 관련 글 (개별 글 페이지) */
+.related-posts ul.rel-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.related-posts ul.rel-list li{margin:0;padding:0}
+.related-posts ul.rel-list li a{display:flex;align-items:center;gap:10px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:#fff;transition:border-color .16s ease,background .16s ease}
+.related-posts ul.rel-list li a:hover{border-color:var(--accent-line);background:var(--accent-soft)}
+.rel-cat{flex:0 0 auto;display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:11.5px;font-weight:700;border:1px solid var(--accent-line);white-space:nowrap}
+.rel-title{flex:1;min-width:0;font-size:14.5px;font-weight:700;color:var(--ink);line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+.rel-date{flex:0 0 auto;font-size:12px;color:var(--ink-4);white-space:nowrap}
+@media (max-width:640px){
+  .related-posts ul.rel-list li a{flex-wrap:wrap;gap:4px 8px;padding:10px 12px}
+  .rel-title{flex-basis:100%;order:3;font-size:14px}
+  .rel-date{margin-left:auto}
+}
 """
 
 
@@ -605,9 +1020,15 @@ def build_sitemap(items):
     lines.append("  </url>")
 
     # 고정 페이지(항상 포함)
-    for fixed_path, fixed_freq, fixed_priority in FIXED_PAGES:
+    for fixed in FIXED_PAGES:
+        fixed_path, fixed_freq, fixed_priority = fixed[0], fixed[1], fixed[2]
+        fixed_lastmod = fixed[3] if len(fixed) > 3 else None
+        if fixed_lastmod == "latest":
+            fixed_lastmod = root_lastmod
         lines.append("  <url>")
         lines.append("    <loc>%s/%s</loc>" % (SITE, fixed_path))
+        if fixed_lastmod:
+            lines.append("    <lastmod>%s</lastmod>" % xml_escape(fixed_lastmod))
         lines.append("    <changefreq>%s</changefreq>" % fixed_freq)
         lines.append("    <priority>%s</priority>" % fixed_priority)
         lines.append("  </url>")
@@ -674,11 +1095,34 @@ def ensure_robots():
         lines = out
         notes.append("/posts/ 허용 규칙 추가")
 
+    # RSS(feed.xml)·archive.html·sitemap.xml 이 차단되지 않는지 확인, 차단되면 Allow 삽입
+    def _is_blocked(path):
+        for d in disallows:
+            if not d:
+                continue
+            if d in ("/", "/*") or path.startswith(d.rstrip("*").rstrip("$")):
+                return True
+        return False
+
+    need_allow = [p for p in ("/feed.xml", "/archive.html", "/sitemap.xml") if _is_blocked(p)]
+    if need_allow:
+        out, inserted = [], False
+        for ln in lines:
+            out.append(ln)
+            if not inserted and re.match(r"^\s*User-agent:", ln, re.I):
+                for p in need_allow:
+                    out.append("Allow: %s" % p)
+                inserted = True
+        if not inserted:
+            out = ["User-agent: *"] + ["Allow: %s" % p for p in need_allow] + out
+        lines = out
+        notes.append("Allow 규칙 추가: %s" % ", ".join(need_allow))
+
     new_text = "\n".join(lines).rstrip("\n") + "\n"
     if created or notes:
         ROBOTS.write_text(new_text, encoding="utf-8")
         return (", ".join(notes) if notes else "생성") + " (robots.txt 갱신)"
-    return "OK — /posts/ 허용, Sitemap 포함"
+    return "OK — /posts/ · feed.xml · archive.html 허용, Sitemap 포함"
 
 
 # ──────────────────────────────────────────────────────────────
@@ -722,7 +1166,7 @@ def main():
     written = 0
     total_bytes = 0
     for p, pid in items:
-        page = build_page(p, pid)
+        page = build_page(p, pid, items)
         out = POSTS_DIR / ("%s.html" % pid)
         old = out.read_text(encoding="utf-8") if out.exists() else None
         if old != page:
@@ -741,6 +1185,21 @@ def main():
     if old_sm != sm_text:
         SITEMAP.write_text(sm_text, encoding="utf-8")
 
+    # feed.xml (RSS 2.0)
+    feed_text = build_feed(items)
+    old_feed = FEED.read_text(encoding="utf-8") if FEED.exists() else None
+    if old_feed != feed_text:
+        FEED.write_text(feed_text, encoding="utf-8")
+
+    # archive.html (전체 글 목록 허브)
+    arch_text = build_archive(items)
+    old_arch = ARCHIVE.read_text(encoding="utf-8") if ARCHIVE.exists() else None
+    if old_arch != arch_text:
+        ARCHIVE.write_text(arch_text, encoding="utf-8")
+
+    # index.html SEO 블록 (RSS 링크 · WebSite JSON-LD · noscript 전체 글 링크)
+    index_status = update_index_html(items)
+
     robots_status = ensure_robots()
 
     for f in sorted(POSTS_DIR.iterdir()):
@@ -756,6 +1215,9 @@ def main():
         print("  경고: 중복 ID %s" % ", ".join(sorted(set(dup))))
     print("  posts/ 전체 용량: %.1f KB (%.2f MB)" % (total_bytes / 1024.0, total_bytes / (1024.0 * 1024.0)))
     print("  sitemap.xml: %d개 URL (%s)" % (1 + len(FIXED_PAGES) + len(seen_ids), "갱신" if old_sm != sm_text else "변경 없음"))
+    print("  feed.xml: %s" % ("갱신" if old_feed != feed_text else "변경 없음"))
+    print("  archive.html: %s" % ("갱신" if old_arch != arch_text else "변경 없음"))
+    print("  index.html SEO 블록: %s" % index_status)
     print("  robots.txt: %s" % robots_status)
     print("  posts/seo.css: %s" % ("갱신" if css_changed else "변경 없음"))
     return 0
