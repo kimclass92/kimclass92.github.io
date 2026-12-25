@@ -27,6 +27,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="assets/lightbox.css">
+<link rel="stylesheet" href="assets/idea-board.css">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="favicon-180.png">
@@ -1061,6 +1062,7 @@
           </button>
         </div>
         <div class="grid" id="resultGrid"></div>
+        <div class="idea-zone" id="ideaZone" hidden></div>
       </div>
 
       <div class="emptycard" id="emptyAll" hidden>
@@ -1164,6 +1166,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+<script src="assets/idea-board.js"></script>
 <script>
 (function () {
   "use strict";
@@ -1234,7 +1237,7 @@
 
   var el = {};
   ["bannerTitle","bannerSubtitle","mCount","mUpdated","mFiles","catnav","homeView","latestSec","latestGrid","latestCount",
-   "catSections","resultView","resultTitle","resultCount","resultGrid","resultBack","emptyAll","noResult",
+   "catSections","resultView","resultTitle","resultCount","resultGrid","resultBack","emptyAll","noResult","ideaZone",
    "sideList","sideTotal",
    "quickbar","qfSeason","qfTopic","popularCard","popList",
    "q","q2","mSearchBtn","mSearch","searchForm",
@@ -2067,6 +2070,19 @@
     el.resultTitle.textContent = title;
     el.resultCount.textContent = matches.length + "개";
     el.resultBack.hidden = !(query || qf || activeCat !== "전체");
+
+    /* 놀이 아이디어 탭: 보드형 글은 포스트잇 노드 보드로, 일반 글은 같은 자리에서 글로 1탭 전환, [전체 보기]는 카드 그리드 */
+    var ideaMode = activeCat === "놀이 아이디어" && !query && !activeQuick && window.KimIdeaBoard;
+    if (ideaMode) {
+      el.resultGrid.innerHTML = matches.map(cardHTML).join("");
+      bindCards(el.resultGrid, matches);
+      el.ideaZone.hidden = false;
+      window.KimIdeaBoard.render(el.ideaZone, matches);
+      return matches.length;
+    }
+    el.ideaZone.hidden = true;
+    if (window.KimIdeaBoard) window.KimIdeaBoard.deactivate();
+
     el.resultGrid.innerHTML = matches.map(cardHTML).join("");
     bindCards(el.resultGrid, matches);
     return matches.length;
@@ -2088,6 +2104,8 @@
     if (!hasPosts) {
       el.homeView.hidden = true;
       el.resultView.hidden = true;
+      el.ideaZone.hidden = true;
+      if (window.KimIdeaBoard) window.KimIdeaBoard.deactivate();
       return;
     }
 
@@ -2095,7 +2113,8 @@
       el.homeView.hidden = true;
       el.resultView.hidden = false;
       var n = renderResult();
-      el.resultGrid.hidden = n === 0;
+      var ideaShowing = activeCat === "놀이 아이디어" && !query && !activeQuick;
+      if (!ideaShowing) el.resultGrid.hidden = n === 0;
       el.noResult.hidden = n > 0;
       if (n === 0) {
         var qfNow = activeQuick ? qfById(activeQuick) : null;
@@ -2106,6 +2125,8 @@
     } else {
       el.homeView.hidden = false;
       el.resultView.hidden = true;
+      el.ideaZone.hidden = true;
+      if (window.KimIdeaBoard) window.KimIdeaBoard.deactivate();
       renderHome();
     }
   }
@@ -2131,6 +2152,11 @@
     el.mBody.innerHTML = body
       ? renderBodyHTML(body)
       : '<p style="color:#94A3B8">아직 본문이 없습니다.</p>';
+    if (p.board && Array.isArray(p.board.nodes)) {
+      el.mBody.insertAdjacentHTML("afterbegin",
+        '<div class="ib-modal-cta"><button type="button" class="ib-modal-btn" data-open-board="' + esc(postId(p)) + '">🗺️ 포스트잇 보드로 보기</button>' +
+        '<span>가운데 주제와 포스트잇 ' + p.board.nodes.length + '개를 한눈에 펼쳐 볼 수 있어요.</span></div>');
+    }
 
     var previews = Array.isArray(p.previews) ? p.previews : (str(p.preview) ? [p.preview] : []);
     previews = previews.map(str).filter(Boolean);
@@ -2216,6 +2242,23 @@
     if (!noScroll) scrollToMain();
   }
 
+  /* 보드형 글 모달에서 ‘포스트잇 보드로 보기’ → 놀이 아이디어 탭의 그 보드로 이동 */
+  function openIdeaBoard(id) {
+    closeModal();
+    if (activeCat !== "놀이 아이디어" || query || activeQuick) {
+      activeQuick = null; query = "";
+      if (el.q) el.q.value = "";
+      if (el.q2) el.q2.value = "";
+      activeCat = "놀이 아이디어";
+      render();
+    }
+    if (window.KimIdeaBoard) window.KimIdeaBoard.openBoard(id);
+    if (el.ideaZone) {
+      var y = el.ideaZone.getBoundingClientRect().top + window.pageYOffset - 78;
+      window.scrollTo({ top: y > 0 ? y : 0, behavior: "smooth" });
+    }
+  }
+
   function clearFilters() {
     activeQuick = null;
     activeCat = "전체";
@@ -2285,6 +2328,11 @@
   });
 
   on(el.mClose, "click", closeModal);
+  on(el.mBody, "click", function (e) {
+    var b = e.target.closest ? e.target.closest("[data-open-board]") : null;
+    if (!b) return;
+    openIdeaBoard(b.getAttribute("data-open-board"));
+  });
   on(el.mLike, "click", function () { if (currentPostId) likePost(currentPostId); });
   on(el.mShare, "click", function () {
     if (!currentPostId || !currentPost) return;
@@ -2313,6 +2361,26 @@
   });
 
   /* ── 데이터 ── */
+  if (window.KimIdeaBoard) {
+    window.KimIdeaBoard.configure({
+      esc: esc,
+      postId: postId,
+      catOf: catOf,
+      fmtDate: fmtDate,
+      getPostById: function (id) {
+        for (var i = 0; i < posts.length; i++) if (postId(posts[i]) === id) return posts[i];
+        return null;
+      },
+      openPost: openPost,
+      renderBodyHTML: renderBodyHTML,
+      onGrid: function (show) { el.resultGrid.hidden = !show; },
+      onLayout: function (wide) {
+        var lay = document.querySelector(".layout");
+        if (lay) lay.classList.toggle("ib-wide", !!wide);
+        document.body.classList.toggle("ib-board-open", !!wide);
+      }
+    });
+  }
   loadLiked();
   loadLikeCache();
   initVisits();
@@ -2342,8 +2410,9 @@
 <noscript>
 <div class="seo-noscript">
 <h2>김교실 전체 글 목록</h2>
-<p>김교실에 올라온 유치원 수업 자료·놀이 아이디어·교육정보 <b>145</b>편을 모두 정리했어요. <a href="archive.html">전체 글 목록 페이지</a>에서 분류별로 볼 수 있고, <a href="feed.xml">RSS 피드</a>로 새 글을 받아 볼 수도 있어요.</p>
+<p>김교실에 올라온 유치원 수업 자료·놀이 아이디어·교육정보 <b>146</b>편을 모두 정리했어요. <a href="archive.html">전체 글 목록 페이지</a>에서 분류별로 볼 수 있고, <a href="feed.xml">RSS 피드</a>로 새 글을 받아 볼 수도 있어요.</p>
 <ul>
+<li><a href="posts/p1wntrbd.html">겨울 놀이 아이디어 보드 — 천장 눈송이·겨울밤 마을·겨울 동요 한눈에</a><span>2026.12.25</span></li>
 <li><a href="posts/p1m5vw9y.html">[짜투리 · 미로찾기 4종] 유치원 미로 활동지 기본 1종 + 도전 3종 (무료 PDF)</a><span>2026.12.25</span></li>
 <li><a href="posts/p1l7hwqo.html">클래스룸스크린(Classroomscreen) — 교실 TV에 띄우는 타이머·소음 측정기·랜덤 뽑기 보드</a><span>2026.12.25</span></li>
 <li><a href="posts/p1ibu6wb.html">[짜투리 · 순서·논리 퍼즐 3종] 유치원 순서 맞추기·추론 퍼즐 기본 1종 + 도전 2종 (무료 PDF)</a><span>2026.12.25</span></li>

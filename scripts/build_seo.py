@@ -469,6 +469,10 @@ def build_page(p, pid, all_items=None):
     rows.append(body_html)
     rows.append('</div>')
 
+    board_html = board_section(p, all_items)
+    if board_html:
+        rows.append(board_html)
+
     previews = []
     prev_src = p.get("previews")
     if not isinstance(prev_src, list):
@@ -594,6 +598,79 @@ def related_section(p, pid, items):
                     '<span class="rel-title">%s</span>'
                     '<time class="rel-date" datetime="%s">%s</time></a></li>' % (
                         quote(rid, safe="-._~"), esc(rcat), esc(rtitle), esc(rdate), esc(short_date(rdate))))
+    rows.append('</ul></section>')
+    return "\n".join(rows)
+
+
+def board_section(p, items=None):
+    """보드형 글(board 필드) — 포스트잇 노드 보드 텍스트 요약 + 연결 글 링크."""
+    board = p.get("board")
+    if not isinstance(board, dict):
+        return ""
+    raw_nodes = board.get("nodes")
+    nodes = [n for n in raw_nodes if isinstance(n, dict)] if isinstance(raw_nodes, list) else []
+    if not nodes:
+        return ""
+    id_to_node = {}
+    for n in nodes:
+        nid = str(n.get("id") or "").strip()
+        if nid:
+            id_to_node[nid] = n
+    adj = {}
+    raw_edges = board.get("edges")
+    if isinstance(raw_edges, list):
+        for e in raw_edges:
+            if not isinstance(e, dict):
+                continue
+            a = str(e.get("from") or "").strip()
+            b = str(e.get("to") or "").strip()
+            if not a or not b or a == b:
+                continue
+            adj.setdefault(a, []).append(b)
+            adj.setdefault(b, []).append(a)
+    items_by_id = {}
+    if items:
+        for op, opid in items:
+            items_by_id[opid] = op
+    emoji = str(board.get("themeEmoji") or "").strip()
+    center = str(board.get("centerTitle") or "").strip() or "놀이 아이디어"
+    sub = str(board.get("centerSub") or "").strip() or ("포스트잇 %d개" % len(nodes))
+    subline = sub if "포스트잇" in sub else (sub + " · 포스트잇 %d개" % len(nodes))
+    rows = ['<section class="idea-board-summary" aria-labelledby="board-title">',
+            '<h2 id="board-title">%s — 포스트잇 노드 보드</h2>' % esc((emoji + " " + center).strip()),
+            '<p class="ibs-sub">%s</p>' % esc(subline),
+            '<ul class="ibs-list">']
+    for n in nodes:
+        nid = str(n.get("id") or "").strip()
+        title = str(n.get("title") or "").strip() or "포스트잇"
+        body = str(n.get("body") or n.get("desc") or "").strip()
+        tag = str(n.get("tag") or "").strip()
+        lp = str(n.get("linkedPostId") or "").strip()
+        rows.append('<li class="ibs-item">')
+        rows.append('<div class="ibs-head">%s<b>%s</b></div>' % (
+            ('<span class="ibs-tag">%s</span>' % esc(tag)) if tag else "", esc(title)))
+        if body:
+            rows.append('<p class="ibs-body">%s</p>' % esc(body))
+        foot = []
+        if lp and lp in items_by_id:
+            ltitle = str(items_by_id[lp].get("title") or "연결된 글").strip()
+            lcat = str(items_by_id[lp].get("category") or "").strip()
+            foot.append('<span class="ibs-link-label">📎 연결된 자료%s</span> <a class="ibs-link" href="/posts/%s.html">%s</a>' % (
+                (" · " + esc(lcat)) if lcat else "", quote(lp, safe="-._~"), esc(ltitle)))
+        elif lp:
+            foot.append('<span class="ibs-link-label">📎 연결된 자료</span> <a class="ibs-link" href="/posts/%s.html">연결된 글 보기</a>' % quote(lp, safe="-._~"))
+        nbr_titles = []
+        for x in adj.get(nid, []):
+            if x == "center" or x not in id_to_node:
+                continue
+            xt = str(id_to_node[x].get("title") or "").strip()
+            if xt and xt not in nbr_titles:
+                nbr_titles.append(xt)
+        if nbr_titles:
+            foot.append('<span class="ibs-nbr">이어진 포스트잇: %s</span>' % esc(", ".join(nbr_titles)))
+        if foot:
+            rows.append('<div class="ibs-foot">%s</div>' % "".join(foot))
+        rows.append('</li>')
     rows.append('</ul></section>')
     return "\n".join(rows)
 
@@ -993,6 +1070,24 @@ section h2::before{content:"";width:8px;height:8px;border-radius:999px;backgroun
   .related-posts ul.rel-list li a{flex-wrap:wrap;gap:4px 8px;padding:10px 12px}
   .rel-title{flex-basis:100%;order:3;font-size:14px}
   .rel-date{margin-left:auto}
+}
+/* 포스트잇 노드 보드 요약 (보드형 글) */
+.idea-board-summary{margin-top:26px;padding:18px 18px 8px;border:1px solid var(--line);border-radius:16px;background:#FFFBF3}
+.idea-board-summary h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-.03em;color:#2B2722;word-break:keep-all}
+.ibs-sub{margin:4px 0 12px;font-size:13px;font-weight:600;color:#7D756A;letter-spacing:-.01em}
+.ibs-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ibs-item{margin:0;padding:11px 13px;border:1px solid #ECE3D6;border-radius:12px;background:#fff}
+.ibs-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ibs-tag{display:inline-flex;align-items:center;height:21px;padding:0 7px;border-radius:5px;background:#FFEEE8;color:#D64F37;font-size:11px;font-weight:700;white-space:nowrap}
+.ibs-head b{font-size:15px;font-weight:800;letter-spacing:-.03em;color:#2B2722;word-break:keep-all}
+.ibs-body{margin:5px 0 0;font-size:13.5px;line-height:1.65;color:#4E4941;letter-spacing:-.015em;word-break:keep-all}
+.ibs-foot{margin-top:6px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:12px}
+.ibs-link-label{font-weight:700;color:#7D756A;white-space:nowrap}
+.ibs-link{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:2px;word-break:keep-all}
+.ibs-nbr{color:#7D756A;font-weight:600}
+@media (max-width:640px){
+  .idea-board-summary{padding:14px 12px 6px}
+  .idea-board-summary h2{font-size:16.5px}
 }
 """
 

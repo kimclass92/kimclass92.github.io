@@ -11,6 +11,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="favicon-180.png">
+<link rel="stylesheet" href="assets/idea-board-admin.css">
 <style>
   :root{
     --bg:#FFFFFF;
@@ -1490,6 +1491,19 @@
         <label for="pExcerpt">요약 <span class="opt">— 비우면 본문 앞부분이 자동으로 들어갑니다</span></label>
         <input id="pExcerpt" type="text" maxlength="200" placeholder="목록과 검색에 보이는 한두 줄">
 
+        <div class="bm-mode" id="boardModeWrap" hidden>
+          <label>놀이 아이디어 형식 <span class="opt">— ‘놀이 아이디어’ 글로 올리면 포스트잇 노드 보드로 펼쳐 보여 줄 수 있어요</span></label>
+          <div class="bm-seg" role="group" aria-label="놀이 아이디어 글 형식">
+            <button class="bm-seg-btn is-on" id="bmModeArticle" type="button" aria-pressed="true">📝 일반 글</button>
+            <button class="bm-seg-btn" id="bmModeBoard" type="button" aria-pressed="false">🗺️ 포스트잇 노드 보드</button>
+          </div>
+          <div class="bm-summary" id="bmSummary" hidden>
+            <div class="bm-summary-txt" id="bmSummaryTxt"></div>
+            <button class="btn sm" id="bmOpenBtn" type="button">🗺️ 보드 편집기 열기</button>
+          </div>
+          <p class="fine">보드 편집기에서 가운데 주제와 포스트잇을 자유롭게 배치하고, 아이디어와 딱 맞는 글만 ‘연결할 글’로 이어 주세요. 저장할 때 <b>posts.json</b> 의 <b>board</b> 필드에 함께 담깁니다.</p>
+        </div>
+
         <label for="pBody">본문</label>
         <div class="bodybar" role="tablist" aria-label="본문 쓰기·미리보기">
           <button class="ed-tab is-on" id="tabWrite" type="button" role="tab" aria-selected="true">✏️ 쓰기</button>
@@ -1630,6 +1644,99 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+<!-- ══════════ 포스트잇 노드 보드 편집기 (놀이 아이디어) ══════════ -->
+<div class="bm-overlay" id="bmOverlay" hidden role="dialog" aria-modal="true" aria-label="포스트잇 노드 보드 편집기">
+  <header class="bm-top">
+    <div class="bm-top-left">
+      <span class="bm-logo" aria-hidden="true">🗺️</span>
+      <div style="min-width:0">
+        <div class="bm-top-title">포스트잇 노드 보드 편집기</div>
+        <div class="bm-top-sub" id="bmTopSub">놀이 아이디어</div>
+      </div>
+    </div>
+    <div class="bm-top-right">
+      <span class="bm-count" id="bmCount"></span>
+      <button type="button" class="bm-btn bm-btn-ghost" id="bmCancel">취소</button>
+      <button type="button" class="bm-btn bm-btn-primary" id="bmApply">✓ 보드 적용</button>
+    </div>
+  </header>
+  <main class="bm-main">
+    <section class="bm-board">
+      <div class="bm-toolbar">
+        <button type="button" class="bm-btn bm-btn-add" id="bmAdd">＋ 포스트잇 추가</button>
+        <button type="button" class="bm-btn bm-btn-connect" id="bmConnect" aria-pressed="false" title="켜면 포스트잇 두 개를 차례로 눌러 선을 잇거나 풀 수 있어요"><span class="bm-conn-dot"></span>선으로 연결 <span class="bm-tag-on">켜짐</span><span class="bm-tag-off">꺼짐</span></button>
+        <span class="bm-div"></span>
+        <div class="bm-palette" id="bmPalette">
+          <span class="bm-pal-label">색</span>
+          <button type="button" class="bm-sw ibc-yellow" data-color="yellow" title="노랑"></button>
+          <button type="button" class="bm-sw ibc-mint" data-color="mint" title="민트"></button>
+          <button type="button" class="bm-sw ibc-apricot" data-color="apricot" title="살구"></button>
+          <button type="button" class="bm-sw ibc-sky" data-color="sky" title="하늘"></button>
+          <button type="button" class="bm-sw ibc-lavender" data-color="lavender" title="라벤더"></button>
+        </div>
+        <span class="bm-hint">💡 끌어서 옮기고, <b class="bm-hdot"></b> 를 끌어 다른 포스트잇에 놓으면 선으로 이어져요. ‘선으로 연결’을 켜면 클릭-클릭으로도 돼요</span>
+        <div class="bm-tb-right">
+          <div class="bm-zoom"><button type="button" id="bmZoomOut" title="축소" aria-label="축소">−</button><span id="bmZoomLabel">100%</span><button type="button" id="bmZoomIn" title="확대" aria-label="확대">＋</button></div>
+        </div>
+      </div>
+      <div class="bm-canvas" id="bmCanvas">
+        <div class="bm-world" id="bmWorld">
+          <svg class="bm-wires" id="bmWires" viewBox="0 0 1200 580" aria-hidden="true"></svg>
+          <div class="bm-hub" id="bmHub" data-node="center" style="left:474px;top:158px">
+            <div class="bm-hub-body">
+              <span class="bm-hub-chip" id="bmHubChip">❄ 놀이 아이디어 주제</span>
+              <div class="bm-hub-title" id="bmHubTitle">놀이 아이디어</div>
+              <div class="bm-hub-sub" id="bmHubSub">포스트잇 0개</div>
+            </div>
+            <span class="bm-port left" data-port="left" title="끌어서 연결"></span>
+            <span class="bm-port right" data-port="right" title="끌어서 연결"></span>
+          </div>
+        </div>
+        <svg class="bm-overlay-svg" id="bmOverlaySvg" aria-hidden="true"><g id="bmOverlayG"></g></svg>
+      </div>
+    </section>
+    <aside class="bm-side">
+      <section class="bm-card">
+        <div class="bm-card-head"><span class="bm-swatch" id="bmSideSwatch"></span><h2 id="bmSideHead">포스트잇 선택</h2><span class="bm-mini" id="bmSideMini"></span></div>
+        <p class="bm-empty" id="bmEmptyHint">보드에서 포스트잇을 눌러 선택하면 여기서 색·제목·설명·연결할 글을 고칠 수 있어요. <b>＋ 포스트잇 추가</b>로 새 아이디어를 더해 보세요.</p>
+        <div id="bmNodeFields" hidden>
+          <div class="bm-field">
+            <label>포스트잇 색</label>
+            <div class="bm-palette bm-pal-side" id="bmSidePalette">
+              <button type="button" class="bm-sw ibc-yellow" data-color="yellow" title="노랑"></button>
+              <button type="button" class="bm-sw ibc-mint" data-color="mint" title="민트"></button>
+              <button type="button" class="bm-sw ibc-apricot" data-color="apricot" title="살구"></button>
+              <button type="button" class="bm-sw ibc-sky" data-color="sky" title="하늘"></button>
+              <button type="button" class="bm-sw ibc-lavender" data-color="lavender" title="라벤더"></button>
+            </div>
+          </div>
+          <div class="bm-field"><label for="bmFTitle">제목</label><input class="bm-input" id="bmFTitle" type="text" maxlength="40" placeholder="포스트잇 제목"></div>
+          <div class="bm-field"><label for="bmFBody">짧은 설명 <span>포스트잇에 두 줄까지 보여요</span></label><textarea class="bm-input bm-textarea" id="bmFBody" rows="3" maxlength="120" placeholder="아이디어를 한두 문장으로 적어 주세요"></textarea></div>
+          <div class="bm-field"><label for="bmFTag">태그</label><input class="bm-input" id="bmFTag" type="text" maxlength="16" placeholder="예: 천장 환경"></div>
+          <div class="bm-field"><label>고정 모양</label><div class="bm-pinseg" id="bmPinSeg"><button type="button" data-pin="tape" aria-pressed="true">테이프</button><button type="button" data-pin="pin" aria-pressed="false">📌 핀</button></div></div>
+          <div class="bm-field"><label for="bmPostSearch">연결할 글 <span>‘수업 자료’가 먼저 보여요 · 딱 맞는 글만!</span></label>
+            <input class="bm-input bm-input-sm" id="bmPostSearch" type="search" placeholder="자료 제목·태그로 찾기" autocomplete="off">
+            <select class="bm-input bm-select" id="bmPostSelect" size="6" aria-label="연결할 글 선택"></select>
+          </div>
+          <div class="bm-field"><label>이어진 노드</label><div class="bm-chips" id="bmLinks"></div></div>
+          <div class="bm-btnrow"><button type="button" class="bm-btn bm-btn-ghost bm-btn-sm" id="bmDup">⧉ 복제</button><button type="button" class="bm-btn bm-btn-ghost bm-btn-sm bm-danger" id="bmDel">삭제</button><span class="bm-pos" id="bmPos"></span></div>
+        </div>
+      </section>
+      <section class="bm-card">
+        <div class="bm-card-head"><h2>보드 정보</h2></div>
+        <div class="bm-field"><label for="bmEmoji">주제 이모지</label><input class="bm-input" id="bmEmoji" type="text" maxlength="4" placeholder="❄"></div>
+        <div class="bm-field"><label for="bmCenterTitle">가운데 주제 제목</label><input class="bm-input" id="bmCenterTitle" type="text" maxlength="30"></div>
+        <div class="bm-field"><label for="bmCenterSub">부제</label><input class="bm-input" id="bmCenterSub" type="text" maxlength="40" placeholder="예: 포스트잇 11개 · 만 5세 우리 반"></div>
+        <div class="bm-field"><label for="bmChipLabel">주제 칩 문구 <span>비우면 이모지+제목</span></label><input class="bm-input" id="bmChipLabel" type="text" maxlength="24" placeholder="예: 겨울 놀이 주제"></div>
+        <div class="bm-field"><label for="bmPillLabel">탭(알약) 이름 <span>비우면 가운데 제목</span></label><input class="bm-input" id="bmPillLabel" type="text" maxlength="20" placeholder="예: 겨울 놀이"></div>
+      </section>
+      <p class="bm-foot">💾 ‘보드 적용’을 누르면 글쓰기 화면에 담기고, ‘올리기·수정 저장’으로 posts.json에 저장돼요</p>
+    </aside>
+  </main>
+  <div class="bm-toast" id="bmToast" role="status" aria-live="polite"></div>
+</div>
+
+<script src="assets/idea-board-admin.js"></script>
 <script>
 (function () {
   "use strict";
@@ -1745,6 +1852,8 @@
   var bodyImgs = [];            // 본문 중간 이미지 [{file, name, path, url, state, note}]
   var previewTab = false;
   var edSnap = "";
+  var boardMode = false;        // 놀이 아이디어 글을 포스트잇 노드 보드로 보여 줄지
+  var edBoard = null;           // 보드 편집기에서 만든 board 객체
 
   var ui = {};
   [
@@ -1756,6 +1865,7 @@
     "sideList", "sideTotal", "main", "toast",
     "postModal", "mCat", "mDate", "mTitle", "mClose", "mCover", "mCoverImg", "mBody", "mPreviews", "mLinks", "mAttach", "mFileList", "mTags", "mEdit", "mDelete",
     "editorModal", "editorBadge", "editorTitle", "editorSub", "editorClose", "postForm", "pCat", "pDate", "pPinned", "pTitle", "pExcerpt", "pBody",
+    "boardModeWrap", "bmModeArticle", "bmModeBoard", "bmSummary", "bmSummaryTxt", "bmOpenBtn",
     "tabWrite", "tabPreview", "bodyToolbar", "bodyPreview", "pBodyImg", "pTags", "quickPickWrap", "pickSeason", "pickTopic", "quickPickOff",
     "coverPreview", "coverPickBtn", "coverClearBtn", "coverName", "pCover", "editExistingFiles", "drop", "pickBtn", "pFiles", "fileList",
     "previewList", "previewAddBtn", "pPreviews", "linkList", "addLinkBtn", "submitBtn", "cancelEditBtn", "formStatus", "formAlert", "formOk",
@@ -2787,6 +2897,8 @@
      ══════════════════════════════════════════════ */
   function resetEditorState() {
     editing = null;
+    boardMode = false;
+    edBoard = null;
     clearPickedQuick();
     edFilesExisting = [];
     picked = [];
@@ -2816,7 +2928,9 @@
       l: edLinks,
       fr: edFilesExisting.map(function (f) { return f.path; }),
       pr: edPreviewsExisting,
-      bi: bodyImgs.map(function (x) { return x.path; })
+      bi: bodyImgs.map(function (x) { return x.path; }),
+      bm: boardMode ? 1 : 0,
+      bd: edBoard ? JSON.stringify(edBoard) : ""
     });
   }
 
@@ -2906,6 +3020,12 @@
     edCoverExisting = String(orig.thumbnail || orig.cover || orig.image || "");
     edCoverRemoved = false;
 
+    if (orig.board && typeof orig.board === "object" && Array.isArray(orig.board.nodes)) {
+      try { edBoard = JSON.parse(JSON.stringify(orig.board)); } catch (eB) { edBoard = null; }
+      boardMode = !!edBoard;
+    } else { edBoard = null; boardMode = false; }
+    syncBoardMode();
+
     ui.editorBadge.textContent = "수정 중";
     ui.editorBadge.classList.add("is-edit");
     ui.editorTitle.textContent = "글 수정";
@@ -2925,6 +3045,7 @@
     var bodyEl = ui.editorModal.querySelector(".editor-body");
     if (bodyEl) bodyEl.scrollTop = 0;
     edSnap = snapshotEditor();
+    if (boardMode && edBoard) setTimeout(function () { openBoardEditor(); }, 180);
   }
 
   function editorDirty() { return snapshotEditor() !== edSnap; }
@@ -2953,6 +3074,58 @@
     }
     ui.pCat.value = cur && (list.indexOf(cur) !== -1 || cur) ? cur : (list[0] || "");
     syncPickVisibility();
+    syncBoardMode();
+  }
+
+  /* ══════════════════════════════════════════════
+     놀이 아이디어 · 포스트잇 노드 보드 모드
+     ══════════════════════════════════════════════ */
+  function isIdeaCat(cat) {
+    var raw = String(cat || "").trim();
+    raw = CATEGORY_ALIASES[raw] || raw;
+    return raw === "놀이 아이디어";
+  }
+  function defaultBoard() {
+    var title = (ui.pTitle && ui.pTitle.value || "").trim() || "새 놀이 아이디어";
+    return {
+      centerTitle: title, centerSub: "포스트잇 0개 · 만 5세 우리 반", themeEmoji: "❄",
+      chipLabel: "", pillLabel: "", nodes: [], edges: []
+    };
+  }
+  function syncBoardMode() {
+    var idea = isIdeaCat(ui.pCat && ui.pCat.value);
+    if (ui.boardModeWrap) ui.boardModeWrap.hidden = !idea;
+    updateBoardModeUI();
+  }
+  function updateBoardModeUI() {
+    var on = isIdeaCat(ui.pCat && ui.pCat.value) && boardMode;
+    if (ui.bmModeArticle) {
+      ui.bmModeArticle.classList.toggle("is-on", !on);
+      ui.bmModeArticle.setAttribute("aria-pressed", !on ? "true" : "false");
+    }
+    if (ui.bmModeBoard) {
+      ui.bmModeBoard.classList.toggle("is-on", on);
+      ui.bmModeBoard.setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    if (ui.bmSummary) {
+      ui.bmSummary.hidden = !on;
+      if (on && ui.bmSummaryTxt) {
+        var b = edBoard || {};
+        ui.bmSummaryTxt.innerHTML = "<b>" + esc(b.centerTitle || "놀이 아이디어") + "</b> · 포스트잇 " + ((b.nodes || []).length) + "개 · 연결 " + ((b.edges || []).length) + "개";
+      }
+    }
+  }
+  function openBoardEditor() {
+    if (!window.KimBoardEditor) return;
+    if (!isIdeaCat(ui.pCat && ui.pCat.value)) return;
+    boardMode = true;
+    if (!edBoard) edBoard = defaultBoard();
+    updateBoardModeUI();
+    window.KimBoardEditor.open(edBoard, function (nb) {
+      edBoard = nb; boardMode = true;
+      updateBoardModeUI();
+      showToast("보드를 글쓰기 화면에 담았어요. ‘" + (editing ? "수정 저장" : "올리기") + "’를 누르면 저장돼요.");
+    });
   }
 
   /* ══════════════════════════════════════════════
@@ -3412,6 +3585,14 @@
     var quickIds = quickIdsFromNames(quickNames);
     var tags = mergePickedTags(parseTags(ui.pTags.value), quickNames);
     var pinned = !!ui.pPinned.checked;
+    var useBoard = isIdeaCat(category) && boardMode && !!edBoard;
+    if (useBoard) {
+      if (!Array.isArray(edBoard.nodes) || !edBoard.nodes.length) {
+        showAlert(ui.formAlert, "‘포스트잇 노드 보드’에는 포스트잇이 하나 이상 있어야 해요. 보드 편집기에서 포스트잇을 추가해 주세요.");
+        return;
+      }
+      if (!String(edBoard.centerTitle || "").trim()) edBoard.centerTitle = title;
+    }
 
     var linksClean = edLinks.map(function (l) {
       return { label: String(l.label || "").trim(), url: String(l.url || "").trim() };
@@ -3538,6 +3719,7 @@
         /* 시기별·주제별 칩 상태를 그대로 저장 — 본문 낱말과 상관없이 이 칩에만 보이게 한다 */
         updated.quick = quickIds;
         if (pinned) updated.pinned = true; else delete updated.pinned;
+        if (useBoard) updated.board = JSON.parse(JSON.stringify(edBoard)); else delete updated.board;
         updated.files = edFilesExisting.concat(uploadedFiles);
         if (uploadedCoverPath) {
           var keys = ["thumbnail", "cover", "image"].filter(function (key) { return Object.prototype.hasOwnProperty.call(updated, key); });
@@ -3555,6 +3737,7 @@
       } else {
         updated = { title: title, category: category, date: date, excerpt: excerpt, body: body, tags: tags, quick: quickIds, files: uploadedFiles };
         if (pinned) updated.pinned = true;
+        if (useBoard) updated.board = JSON.parse(JSON.stringify(edBoard));
         if (uploadedCoverPath) updated.cover = uploadedCoverPath;
         var finalNewPrev = newPreviews.map(function (n3) { return n3.path; }).filter(Boolean);
         if (finalNewPrev.length) updated.previews = finalNewPrev;
@@ -3653,6 +3836,18 @@
   /* 본문 탭 · 툴바 */
   on(ui.tabWrite, "click", function () { setBodyTab(false); });
   on(ui.tabPreview, "click", function () { setBodyTab(true); });
+  on(ui.bmModeArticle, "click", function () {
+    boardMode = false;
+    updateBoardModeUI();
+  });
+  on(ui.bmModeBoard, "click", function () {
+    if (!isIdeaCat(ui.pCat && ui.pCat.value)) return;
+    boardMode = true;
+    if (!edBoard) edBoard = defaultBoard();
+    updateBoardModeUI();
+    openBoardEditor();
+  });
+  on(ui.bmOpenBtn, "click", function () { openBoardEditor(); });
   on(ui.bodyToolbar, "click", function (e) {
     var btn = e.target.closest("button[data-md]");
     if (!btn) return;
@@ -3840,6 +4035,7 @@
       editing.lastPick = nowPick;
     }
     syncPickVisibility();
+    syncBoardMode();
   });
 
   /* 설정 모달 */
@@ -3976,6 +4172,7 @@
   /* 키보드: Esc 로 모달 닫기 */
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
+    if (window.KimBoardEditor && window.KimBoardEditor.isOpen()) { window.KimBoardEditor.escape(); return; }
     if (!ui.editorModal.hidden) { tryCloseEditor(); return; }
     if (!ui.settingsModal.hidden) { closeModal(ui.settingsModal); return; }
     if (!ui.postModal.hidden) { closePostModal(); return; }
@@ -3993,6 +4190,14 @@
   renderLinkRows();
   renderCfgInputs();
   updateBadge();
+  if (window.KimBoardEditor) {
+    window.KimBoardEditor.configure({
+      esc: esc,
+      postId: postId,
+      catOf: catOf,
+      getPosts: function () { return posts; }
+    });
+  }
 
   loadPublicData().then(function () {
     if (PREVIEW) {

@@ -90,3 +90,21 @@ section h2::before{content:"";width:8px;height:8px;border-radius:999px;backgroun
   .rel-title{flex-basis:100%;order:3;font-size:14px}
   .rel-date{margin-left:auto}
 }
+/* 포스트잇 노드 보드 요약 (보드형 글) */
+.idea-board-summary{margin-top:26px;padding:18px 18px 8px;border:1px solid var(--line);border-radius:16px;background:#FFFBF3}
+.idea-board-summary h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-.03em;color:#2B2722;word-break:keep-all}
+.ibs-sub{margin:4px 0 12px;font-size:13px;font-weight:600;color:#7D756A;letter-spacing:-.01em}
+.ibs-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ibs-item{margin:0;padding:11px 13px;border:1px solid #ECE3D6;border-radius:12px;background:#fff}
+.ibs-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ibs-tag{display:inline-flex;align-items:center;height:21px;padding:0 7px;border-radius:5px;background:#FFEEE8;color:#D64F37;font-size:11px;font-weight:700;white-space:nowrap}
+.ibs-head b{font-size:15px;font-weight:800;letter-spacing:-.03em;color:#2B2722;word-break:keep-all}
+.ibs-body{margin:5px 0 0;font-size:13.5px;line-height:1.65;color:#4E4941;letter-spacing:-.015em;word-break:keep-all}
+.ibs-foot{margin-top:6px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:12px}
+.ibs-link-label{font-weight:700;color:#7D756A;white-space:nowrap}
+.ibs-link{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:2px;word-break:keep-all}
+.ibs-nbr{color:#7D756A;font-weight:600}
+@media (max-width:640px){
+  .idea-board-summary{padding:14px 12px 6px}
+  .idea-board-summary h2{font-size:16.5px}
+}
