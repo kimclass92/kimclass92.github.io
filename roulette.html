@@ -793,15 +793,33 @@
 
   /* ── 소리 (Web Audio API) ── */
   var audioCtx = null;
+  var audioUnlocked = false;
   var chimeOscs = [];
+  var tickOscs = [];
   function ensureAudio(){
+    // iOS 17+ Safari: 무음(진동) 스위치 상태에서도 소리가 나도록 재생 세션으로 지정
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     if (!audioCtx){
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       try { audioCtx = new AC(); } catch (e) { return null; }
     }
     if (audioCtx.state === 'suspended'){
-      try { audioCtx.resume(); } catch (e) {}
+      try {
+        var res = audioCtx.resume();
+        if (res && res.catch) res.catch(function(){});
+      } catch (e) {}
+    }
+    if (!audioUnlocked){
+      // 클릭 제스처 안에서 1샘플 무음 버퍼를 즉시 재생해 iOS Web Audio 잠금을 푼다
+      try {
+        var silent = audioCtx.createBuffer(1, 1, 22050);
+        var src = audioCtx.createBufferSource();
+        src.buffer = silent;
+        src.connect(audioCtx.destination);
+        src.start(0);
+        audioUnlocked = true;
+      } catch (e) {}
     }
     return audioCtx;
   }
@@ -809,29 +827,72 @@
   window.addEventListener('touchstart', ensureAudio, { once: true, passive: true });
   window.addEventListener('keydown', ensureAudio, { once: true });
 
-  var lastTickAt = 0;
-  function playTick(){
-    if (!S.soundOn) return;
-    var t = now();
-    if (t - lastTickAt < 34) return;
-    lastTickAt = t;
-    var ctx = ensureAudio();
-    if (!ctx) return;
+  function stopTicks(){
+    tickOscs.forEach(function(o){
+      try { o.stop(); } catch (e) {}
+      try { o.disconnect(); } catch (e) {}
+    });
+    tickOscs = [];
+  }
+  // 룰렛 칸 경계를 스칠 때 나는 짧고 또렷한 '틱' 소리(나무/플라스틱 클릭)
+  function scheduleClick(ctx, when, vol, fromHz, toHz, len){
     try {
       var osc = ctx.createOscillator();
       var g = ctx.createGain();
       osc.type = 'triangle';
-      osc.frequency.setValueAtTime(1150, ctx.currentTime);
-      g.gain.setValueAtTime(0.0001, ctx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.07, ctx.currentTime + 0.004);
-      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.045);
+      osc.frequency.setValueAtTime(fromHz, when);
+      osc.frequency.exponentialRampToValueAtTime(toHz, when + len * 0.55);
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.exponentialRampToValueAtTime(vol, when + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.0001, when + len);
       osc.connect(g); g.connect(ctx.destination);
-      osc.start(ctx.currentTime);
-      osc.stop(ctx.currentTime + 0.06);
+      osc.start(when);
+      osc.stop(when + len + 0.03);
+      tickOscs.push(osc);
+      // 딱딱한 윗소리를 얹어 폰 스피커에서도 또렷하게
+      var o2 = ctx.createOscillator();
+      var g2 = ctx.createGain();
+      o2.type = 'sine';
+      o2.frequency.setValueAtTime(fromHz * 1.5, when);
+      o2.frequency.exponentialRampToValueAtTime(toHz * 1.8, when + 0.02);
+      g2.gain.setValueAtTime(0.0001, when);
+      g2.gain.exponentialRampToValueAtTime(vol * 0.3, when + 0.002);
+      g2.gain.exponentialRampToValueAtTime(0.0001, when + len * 0.5);
+      o2.connect(g2); g2.connect(ctx.destination);
+      o2.start(when);
+      o2.stop(when + len + 0.02);
+      tickOscs.push(o2);
     } catch (e) {}
   }
-  function strike(ctx, dest, when, freq){
-    var partials = [[1, 0.26, 1.5], [2, 0.09, 1.0], [3.01, 0.04, 0.6]];
+  // 회전(easeOutCubic) 중 칸 경계를 지나는 모든 시각을 미리 계산해 한 번에 예약한다
+  function scheduleSpinTicks(ctx, cur, target, dur, n){
+    stopTicks();
+    if (!S.soundOn) return;
+    var seg = 360 / n;
+    var total = target - cur;
+    if (!(total > 0)) return;
+    var startAt = ctx.currentTime + 0.02;
+    var k0 = Math.floor(cur / seg) + 1;
+    var k1 = Math.floor(target / seg);
+    var prevAt = -1;
+    for (var k = k0; k <= k1; k++){
+      var f = (k * seg - cur) / total;
+      if (f <= 0) continue;
+      if (f >= 1) break;
+      var u = 1 - Math.cbrt(1 - f);
+      var at = u * dur / 1000;
+      if (prevAt >= 0 && at - prevAt < 0.022) continue; // 너무 붙은 틱은 건너뛴다
+      prevAt = at;
+      var jitter = 1 + (Math.random() - 0.5) * 0.07;
+      var vol = 0.35 + Math.random() * 0.07;
+      scheduleClick(ctx, startAt + at, vol, 2000 * jitter, 900 * jitter, 0.055);
+    }
+    // 멈추는 순간의 '딱!'
+    scheduleClick(ctx, startAt + dur / 1000, 0.42, 1900, 760, 0.11);
+  }
+  function strike(ctx, dest, when, freq, decay){
+    var d = decay || 1;
+    var partials = [[1, 0.36 * d, 1.3 * d], [2, 0.13 * d, 0.9 * d], [3.01, 0.06 * d, 0.6 * d], [4.1, 0.025 * d, 0.4 * d]];
     partials.forEach(function(p){
       var osc = ctx.createOscillator();
       var g = ctx.createGain();
@@ -860,15 +921,17 @@
     if (!ctx) return;
     stopChime();
     var master = ctx.createGain();
-    master.gain.value = 0.7;
+    master.gain.value = 0.9;
     master.connect(ctx.destination);
     var t0 = ctx.currentTime + 0.05;
-    var notes = [1046.5, 1318.5, 1568.0];
-    notes.forEach(function(f, i){ strike(ctx, master, t0 + i * 0.11, f); });
+    var notes = [523.25, 659.25, 783.99, 1046.5]; // 도-미-솔-높은도
+    notes.forEach(function(f, i){
+      strike(ctx, master, t0 + i * 0.085, f, i === notes.length - 1 ? 1.3 : 0.5);
+    });
   }
   function toggleSound(){
     S.soundOn = !S.soundOn;
-    if (!S.soundOn) stopChime(); else ensureAudio();
+    if (!S.soundOn){ stopTicks(); stopChime(); } else ensureAudio();
     try { localStorage.setItem(LS_SOUND, S.soundOn ? 'on' : 'off'); } catch (e) {}
     syncSound();
   }
@@ -893,7 +956,7 @@
       showToast('항목을 먼저 입력해 주세요');
       return;
     }
-    ensureAudio();
+    var ctx = ensureAudio();
     S.spinning = true;
     syncSpinBtn();
 
@@ -910,8 +973,9 @@
     var reduce = false;
     try { reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
     var dur = reduce ? 900 : SPIN_MS;
+    // 클릭 제스처 안에서 틱 소리를 전부 미리 예약(아이폰 rAF 밖 호출 차단 방지)
+    if (ctx) scheduleSpinTicks(ctx, cur, target, dur, n);
     var t0 = now();
-    var lastIdx = pointerIndex(S.rotation, n);
     var raf = 0;
 
     function frame(){
@@ -920,11 +984,6 @@
       var rot = cur + (target - cur) * eased;
       S.rotation = rot;
       applyRotation();
-      var idxNow = pointerIndex(rot, n);
-      if (idxNow !== lastIdx){
-        lastIdx = idxNow;
-        playTick();
-      }
       if (t < 1){
         raf = requestAnimationFrame(frame);
       } else {

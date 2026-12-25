@@ -646,16 +646,33 @@
 
   /* ── 소리 (Web Audio API) ── */
   var audioCtx = null;
+  var audioUnlocked = false;
   var chimeOscs = [];
 
   function ensureAudio(){
+    // iOS 17+ Safari: 무음(진동) 스위치 상태에서도 소리가 나도록 재생 세션으로 지정
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     if (!audioCtx){
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       try { audioCtx = new AC(); } catch (e) { return null; }
     }
     if (audioCtx.state === 'suspended'){
-      try { audioCtx.resume(); } catch (e) {}
+      try {
+        var res = audioCtx.resume();
+        if (res && res.catch) res.catch(function(){});
+      } catch (e) {}
+    }
+    if (!audioUnlocked){
+      // 클릭 제스처 안에서 1샘플 무음 버퍼를 즉시 재생해 iOS Web Audio 잠금을 푼다
+      try {
+        var silent = audioCtx.createBuffer(1, 1, 22050);
+        var src = audioCtx.createBufferSource();
+        src.buffer = silent;
+        src.connect(audioCtx.destination);
+        src.start(0);
+        audioUnlocked = true;
+      } catch (e) {}
     }
     return audioCtx;
   }
@@ -665,9 +682,9 @@
 
   function strike(ctx, dest, when, freq){
     var partials = [
-      [1, 0.30, 1.8],
-      [2, 0.10, 1.1],
-      [3.01, 0.045, 0.7],
+      [1, 0.34, 1.8],
+      [2, 0.11, 1.1],
+      [3.01, 0.05, 0.7],
       [4.1, 0.02, 0.45]
     ];
     partials.forEach(function(p){
@@ -691,7 +708,7 @@
     if (!ctx) return;
     stopChime();
     var master = ctx.createGain();
-    master.gain.value = 0.8;
+    master.gain.value = 0.86;
     master.connect(ctx.destination);
     var t0 = ctx.currentTime + 0.06;
     for (var i = 0; i < 3; i++) strike(ctx, master, t0 + i * 0.9, 880);
