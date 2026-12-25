@@ -8,6 +8,7 @@
   clack : 룰렛이 멈추는 순간의 묵직한 '딱!' (110 ms)
   chime : 룰렛 당첨 차임벨 — 도-미-솔-높은도 4음 아르페지오 (1.5 s)
   bell  : 타이머 종료 종소리 — 880 Hz 3연타 (1.7 s)
+  ding  : 오늘의 교실 칠판 일과 완료 체크 — 짧고 맑은 '딩!' 2음 (0.145 s, 약 4.7 KB)
 
 사용법: python3 scripts/gen_ui_audio.py [출력폴더]
 """
@@ -162,6 +163,25 @@ def make_bell() -> np.ndarray:
     return _fade_edges(x, 0.001, 0.040)
 
 
+def make_ding() -> np.ndarray:
+    """일과 완료 체크용 짧고 맑은 '딩!' — 짧은 길이 안에 두 음을 살짝 겹쳐 반짝이게."""
+    dur = 0.145
+    t = _t(dur)
+    x = np.zeros_like(t)
+    partials = [
+        (1.00, 0.52, 1.00),
+        (2.00, 0.22, 0.70),
+        (3.01, 0.10, 0.50),
+        (4.16, 0.045, 0.36),
+    ]
+    # 첫 타격: 밝은 도(C6), 조금 늦게 높은 솔(G6)을 옅게 얹어 '딩-' 하는 반짝임
+    x += _bell_note(t, 1046.50, 0.050, partials)
+    s = int(round(0.050 * SR))
+    x[s:] += 0.55 * _bell_note(t[: len(t) - s], 1567.98, 0.032, partials)
+    x = _normalize(x, -2.0)
+    return _fade_edges(x, 0.0008, 0.030)
+
+
 def to_wav_bytes(samples: np.ndarray) -> bytes:
     pcm = np.clip(samples, -1.0, 1.0)
     pcm16 = np.round(pcm * 32767.0).astype("<i2")
@@ -179,6 +199,7 @@ SOUNDS = {
     "clack": make_clack,
     "chime": make_chime,
     "bell": make_bell,
+    "ding": make_ding,
 }
 
 
