@@ -1186,7 +1186,7 @@
       var centers = pickLineCenters(L);
       if (!centers.length) centers = [wrapH / 2];
       centers.forEach(function(cy, idx){
-        passes.push({ y: cy, dir: idx % 2 === 0 ? 1 : -1, strength: 0.74 });
+        passes.push({ y: cy, dir: idx % 2 === 0 ? 1 : -1, strength: 0.52 });
       });
       if (centers.length === 1){
         passes.push({ y: centers[0], dir: -1, strength: 0.94 });
@@ -1299,10 +1299,11 @@
         setEraserTransform(wrapOffX + x, wrapOffY + y, rot, 1);
 
         if (hasText && ghostCtx){
-          // 지나간 구간을 촘촘히 문질러 지운다
+          // 지나간 구간을 문질러 지운다 — 보통 패스는 은은한 잔상이 남게, 마지막 패스는 깨끗하게
           var from = prevX === null ? x : prevX;
           var dist = Math.abs(x - from);
-          var steps = Math.max(1, Math.ceil(dist / (brushHalfW * 0.28)));
+          var stepLen = p.strength >= 0.85 ? brushHalfW * 0.3 : brushHalfW * 0.72;
+          var steps = Math.max(1, Math.ceil(dist / stepLen));
           for (var s = 1; s <= steps; s++){
             var px = from + (x - from) * (s / steps);
             punchGhost(px, y, brushHalfW, brushHalfH, p.strength);
