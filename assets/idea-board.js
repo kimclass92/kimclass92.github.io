@@ -121,7 +121,15 @@
 
   function renderPills() {
     var boards = ideaPosts.filter(isBoardPost);
-    var arts = ideaPosts.filter(function (p) { return !isBoardPost(p); });
+    /* 보드 포스트잇에 이미 흡수된 글(linkedPostId)은 상단 알약에서만 뺀다.
+       전체 보기 카드 그리드·검색·SEO·상세 모달의 연결 글 이동에는 그대로 노출된다. */
+    var absorbed = {};
+    boards.forEach(function (bp) {
+      normalizeBoard(bp.board).nodes.forEach(function (n) {
+        if (n.linkedPostId) absorbed[n.linkedPostId] = true;
+      });
+    });
+    var arts = ideaPosts.filter(function (p) { return !isBoardPost(p) && !absorbed[pidOf(p)]; });
     var ordered = boards.concat(arts);
     var html = ordered.map(function (p) {
       var id = pidOf(p), on = !state.allView && state.selId === id;
